@@ -1,6 +1,9 @@
 // Lines for the robot (me) and the monster (os). Both always speak in lowercase.
 export const lines = {
-  hello: { me: 'harmless. mostly.', os: 'drag a file here. i bite.', osSmall: 'feed me. i bite.' },
+  // the robot belongs to Stephen. it is not Stephen.
+  hello: { me: "i'm with him.", os: 'drag a file here. i bite.', osSmall: 'feed me. i bite.' },
+  // they have been here in the last 48 hours, and their chat is still there
+  back: { me: 'oh, you came back. hi.', os: 'you came back. i kept your spot.' },
   hint: 'psst. my other half is up there.',
   idle: { me: 'still there? no rush.', os: 'you stopped moving. i noticed.' },
   pokes: {
@@ -12,7 +15,8 @@ export const lines = {
   afterFifth: { os: 'burp. here you go.', osPhone: 'i count everything.' },
   chewing: (task, count) => ['mm. ' + task + '.', 'crunchy.', 'you did this by hand?', 'gone. forever.'][count % 4],
   drag: { over: 'drop it.', near: 'ooh. gimme.', dropped: 'tease.' },
-  empty: 'feed me something first.',
+  empty: 'type a task first. a boring one.',
+  ready: 'all yours. check it first.',
   allDone: 'all done. go outside.',
   moreWork: 'more work showed up. typical.',
   approved: 'good human.',
@@ -34,8 +38,8 @@ export const lines = {
     },
     os: {
       msgs: ['ask me about AI. a real question.', 'i am right here.'],
-      jobs: ['pick a task. watch me eat it.', 'it is open. this one. pick a task.'],
-      watch: ['everything i know about you. live.', 'already watching. look here.'],
+      demo: ['watch closely. i chew fast.', 'fine. one more.'],
+      watch: ['everything i know. live.', 'already watching. look here.'],
       services: ['six ways to feed me.', 'still six.'],
       start: ['back to the start.', 'you are here.'],
     },
@@ -46,8 +50,8 @@ export const lines = {
       'just thinking about roadmaps.',
       'beep. sorry. habit.',
       ({ clock }) => 'it is ' + clock + '. i checked twice.',
-      'you can move the windows. i will get out of the way.',
-      'the folder says do not open. i am just reading it out loud.',
+      ({ phone }) => (phone ? 'try the switch up top. my cousin lives there.' : 'you can move the windows. i will get out of the way.'),
+      ({ phone }) => (phone ? 'one of those icons says keep out.' : 'the folder says do not open.') + ' i am just reading it out loud.',
       ({ name }) => (name ? name + ' is a good name.' : 'he would like to know your name.'),
       'i do not sleep. okay, i do sleep.',
       'my antenna is mostly for looks.',
@@ -55,10 +59,10 @@ export const lines = {
     os: [
       'my stomach made a noise. it was a spreadsheet.',
       ({ feet, phone }) => (phone ? 'i felt that tap.' : 'your mouse has gone ' + feet + ' feet. where is it going?'),
-      'someone, somewhere, is copying and pasting. i can smell it.',
+      'someone is copying and pasting. i can smell it.',
       ({ task }) => (task ? 'still thinking about ' + task + '.' : 'tell me what you hate.'),
       ({ clock }) => clock + '. snack time.',
-      'try to cover me with a window. go on.',
+      ({ phone }) => (phone ? 'poke me. see what happens.' : 'try to cover me with a window. go on.'),
       'i never blink first. okay, i blinked.',
       'stephen says i have to be nice.',
     ],
@@ -68,41 +72,41 @@ export const lines = {
 };
 
 export const watching = {
-  me: { title: 'what i noticed', bold: 'You found it.', text: 'This never leaves the page. I just like company.' },
+  me: { title: 'What I noticed', bold: 'You found it.', text: 'This never leaves your device. I just like company.' },
   os: {
-    title: 'what it knows',
-    intro: 'i pay attention while you are here. this list is all of it, and it updates as you move.',
+    title: 'What it knows',
+    intro: 'this is all of it. live.',
     bold: 'Creepy? A little.',
     text: 'Good help pays attention, so you only explain things once. You see everything it knows, and it forgets when you say so.',
   },
 };
 
-const count = (n, one, many) => n + ' ' + (n === 1 ? one : many);
+export const count = (n, one, many) => n + ' ' + (n === 1 ? one : many);
+export const times = (n) => (n === 1 ? 'once' : n + ' times');
 
-// The list in the "watching you" window. Every line must be true and must stay on the page.
-export function notices(who, { time, clock, name, task, feet, taps, windows, fed, pokes, phone, late, weekend }) {
+// The list in the "watching you" window. Every line must be true and must stay on the visitor's device.
+export function notices(who, { time, clock, name, task, feet, taps, windows, fed, pokes, phone, late, weekend, until }) {
   const me = who === 'me';
   const walked = count(feet, 'foot', 'feet');
-  const tapped = count(taps, 'time', 'times');
   const list = me
     ? [
         "you've been here " + time + '. thank you.',
         name ? "you're " + name + '. great name.' : 'i would love to know your name.',
-        phone ? "you've tapped " + tapped + '. nice thumbs.' : 'your mouse has walked ' + walked + '. good job, little guy.',
+        phone ? "you've tapped " + times(taps) + '. nice thumbs.' : 'your mouse has walked ' + walked + '. good job, little guy.',
         weekend ? "it's the weekend. you have good taste." : "it's " + clock + (late ? '. get some rest tonight.' : '. had any water?'),
       ]
     : [
         "you've been here " + time + '.',
         name ? "you're " + name + '.' : "you haven't told me your name. yet.",
-        phone ? "you've tapped " + tapped + '. i felt every one.' : 'your mouse has traveled ' + walked + '.',
+        phone
+          ? "you've tapped " + times(taps) + (taps === 1 ? '. i felt it.' : '. i felt every one.')
+          : 'your mouse has traveled ' + walked + '.',
         weekend ? "it's the weekend. go outside." : "it's " + clock + (late ? '. go home.' : ". shouldn't you be working?"),
       ];
   if (windows) list.push('you opened ' + count(windows, 'window', 'windows') + (me ? '. curious. i like it.' : '. nosy.'));
   if (!me && task) list.push('you hate this: ' + task + '.');
   if (!me && fed) list.push('you fed me ' + count(fed, 'thing', 'things') + '. thank you.');
-  if (pokes)
-    list.push(
-      me ? 'you booped me ' + count(pokes, 'time', 'times') + '.' : 'you poked my eye ' + count(pokes, 'time', 'times') + '. rude.',
-    );
+  if (pokes) list.push(me ? 'you booped me ' + times(pokes) + '.' : 'you poked my eye ' + times(pokes) + '. rude.');
+  if (until) list.push((me ? "i'll remember you until " : 'i remember you until ') + until + '.');
   return list;
 }

@@ -8,9 +8,10 @@ export const whoFromUrl = () => (window.location.pathname.includes('/dangeros') 
 
 export const slug = (text) => text.toLowerCase().replace(/ /g, '-');
 
-// Tab title and icon follow whichever site is showing.
+// Tab title, icon and browser color follow whichever site is showing.
 export function dress(who) {
   document.title = who === 'os' ? 'dangerOS Studios' : 'Stephen Dangerfield';
   document.documentElement.className = who === 'os' ? 'os' : '';
+  document.querySelector('meta[name="theme-color"]').content = who === 'os' ? '#2f2146' : '#dcebff';
   document.querySelector('link[rel="icon"]').href = BASE + 'assets/icon-' + (who === 'os' ? 'dangeros' : 'stephen') + '.svg';
 }

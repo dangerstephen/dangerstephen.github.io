@@ -1,5 +1,7 @@
 // The "Do not open" folder: everything a browser gives away without being asked.
-// Every line must be true for the visitor reading it. Nothing here is saved.
+// Every line must be true for the visitor reading it. Nothing in the list is saved.
+import { count } from './characters.js';
+
 export const LOOKUP = 'https://get.geojs.io/v1/ip/geo.json';
 
 export const secret = {
@@ -7,14 +9,14 @@ export const secret = {
   text: "It said do not open. That already tells me something about you. And as we know, context matters. So here's yours.",
   ask: 'Do my IP and location',
   asking: 'Asking around…',
-  askNote: 'This one asks GeoJS, an outside lookup service, so it waits for your click.',
+  askNote: 'This asks GeoJS, an outside service, so it waits for your click.',
   failed: 'Something blocked it. A good ad blocker, probably. Nicely done.',
   endTitle: "And that's just metadata.",
   endText:
     'It knows your battery, not your business. Want AI that really knows you? Your files, your work, the way you like things done. And it asks first.',
   button: 'Meet dangerOS Studios',
   forget: 'Forget all of this',
-  promise: 'None of this is saved. Close the page and I know nothing.',
+  promise: 'This list is never saved. Our chat is, on your device, for 48 hours.',
 };
 
 function browser(ua) {
@@ -56,12 +58,12 @@ export function dossier({ stats, heldOut, times, battery, net }) {
       times > 1 ? 'Opened ' + times + ' times' : 'Lasted ' + say(heldOut),
       times > 1 ? 'It has not changed. You have not either.' : heldOut < 20 ? 'Barely tried.' : heldOut < 90 ? 'Respectable.' : 'So close.',
     ],
-    ['Time on my site', stats.time, 'Still counting.'],
+    ['Time here', stats.time, 'Still counting.'],
     stats.phone
-      ? ['Thumb work', stats.taps + (stats.taps === 1 ? ' tap' : ' taps'), 'I felt every one.']
+      ? ['Thumb work', count(stats.taps, 'tap', 'taps'), stats.taps === 1 ? 'I felt it.' : 'I felt every one.']
       : [
           'Mouse travel',
-          stats.feet + (stats.feet === 1 ? ' foot' : ' feet'),
+          count(stats.feet, 'foot', 'feet'),
           stats.feet < 30 ? 'Warming up.' : stats.feet < 150 ? 'That is a walk to the fridge.' : 'It has earned a rest.',
         ],
     stats.phone ? null : ['Clicks', String(stats.taps), stats.taps < 10 ? 'Careful. I like it.' : 'You press things. Clearly.'],

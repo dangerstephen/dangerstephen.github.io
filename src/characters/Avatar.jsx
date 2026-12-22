@@ -25,17 +25,10 @@ export const Avatar = ({ size, pop, busy, alt = '' }) => (
 export const TwoFaces = ({ size, real, onFlip }) => (
   <button class="faces" onClick={onFlip} aria-label={real ? 'Show the cartoon' : 'Show the real photo'}>
     {real ? (
-      <img
-        src={PHOTO}
-        alt="Stephen Dangerfield"
-        width={size}
-        height={size}
-        draggable={false}
-        style="border-radius: 50%; object-fit: cover; display: block"
-      />
+      <img src={PHOTO} alt="Stephen Dangerfield" width={size} height={size} draggable={false} />
     ) : (
       <Avatar size={size} pop alt="Cartoon of Stephen Dangerfield" />
     )}
-    <span>{real ? 'Back to the fun one' : 'See the real one'}</span>
+    <span class="chip">{real ? 'Cartoon me' : 'Real me'}</span>
   </button>
 );

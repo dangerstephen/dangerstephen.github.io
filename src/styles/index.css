@@ -1,0 +1,8 @@
+/* All styles. One file per area. In each file the computer version comes first, then phones under .ph */
+@import './base.css';
+@import './desk.css';
+@import './home.css';
+@import './windows.css';
+@import './messages.css';
+@import './services.css';
+@import './demo.css';

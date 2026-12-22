@@ -1,4 +1,5 @@
 import { h, render } from 'preact';
+import './ui/quotes.js';
 import { Desk } from './desk.jsx';
 import { dress, whoFromUrl } from './site.js';
 

@@ -13,17 +13,19 @@ Everything people read on the site is in this folder. This repo is public, so on
 
 ## Three voices
 
-**Stephen** writes in first person. Warm, direct, short sentences. An emoji now and then in the chat, none in the windows.
+**Stephen** is a person, never a robot. He writes in first person. Warm, direct, short sentences. An emoji now and then in the chat, none in the windows.
 
 **dangerOS** (windows and services) is plain and confident. Say what the customer gets. A dry joke is welcome if the sentence still makes sense without it.
 
-**The robot and the monster** speak in lowercase, one short line at a time. The robot is kind and a little awkward. The monster is dramatic and proud of itself, and never actually mean to the visitor.
+**The robot and the monster** speak in lowercase, one short line at a time. The robot is Stephen's sidekick, kind and a little awkward, and talks about him as "him". The monster is dramatic and proud of itself, and never actually mean to the visitor.
 
 ## Always
 
 - **No em dashes.** Anywhere.
 - It is **dangerOS**: lowercase d, capital OS, even at the start of a sentence. The company is **dangerOS Studios**.
 - Say "**a** VP of Product at Entrata." There are several. Never say he "leads product" there. He "helps lead" the shift to AI.
+- **Entrata only appears in his own words** (chat messages, About) and in his job history. Never at the top of anything: headers, taglines, page descriptions, share pictures. Those should stay true wherever he works.
+- In his own words he is a VP of Product at Entrata **and the founder of dangerOS Studios**.
 - He joined Entrata in December 2021. Do not write "nearly a decade."
 - Do not make him sound like an AI influencer. AI is the latest chapter of a career in engineering, support, product and operations.
 - Never sell headcount growth. Show results that got better without adding people: automation, better processes, happier customers.
