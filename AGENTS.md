@@ -6,7 +6,7 @@ Stephen Dangerfield's personal site and the dangerOS Studios site. They are one 
 
 ## The idea
 
-- Stephen is a person. On the site he is the cartoon of himself. **Never call Stephen a robot.** The blue **robot** is his sidekick ("i'm with him").
+- Stephen is a person. On the site he is the cartoon of himself. **Never call Stephen a robot.** The blue **robot** is his sidekick ("hi! i'm his robot.").
 - dangerOS is a red **monster**. The robot and the monster share one body shape.
 - Each service has its own small monster that shows what the service is. It has as many fangs as the danger level.
 - "Danger" comes from his last name. "OS" is because the studio builds operating systems for work. The customer is the one who becomes dangerous.

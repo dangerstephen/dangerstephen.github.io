@@ -295,7 +295,7 @@ export function rows(s, { net, battery }) {
         ['your name', s.name || "i don't know yet", s.name ? "it's a good one." : 'you could just tell me.'],
         s.task && ['you hate', s.task, kindOf(s.task).steps ? 'i can help with that.' : 'that one might be out of my league.'],
         s.often && ['how often', s.often, "that's too often."],
-        s.until && ['i forget it', s.until, 'unless you come back, or tell me to forget it sooner.'],
+        s.until && ['i forget it', s.until, 'unless you write again, or tell me to forget it sooner.'],
       ],
     },
     {
@@ -335,7 +335,15 @@ export function rows(s, { net, battery }) {
         [
           'your clock',
           s.clock + ', ' + s.today,
-          late ? "shouldn't you be asleep?" : s.weekend ? 'enjoy your weekend.' : day(s) ? "shouldn't you be working?" : 'long day?',
+          late
+            ? "shouldn't you be asleep?"
+            : s.weekend
+              ? 'enjoy your weekend.'
+              : s.hour < 9
+                ? "you're up early."
+                : day(s)
+                  ? "shouldn't you be working?"
+                  : 'long day?',
         ],
         found
           ? ['near', place || net.country || 'somewhere', "okay, that one's a little creepy."]
