@@ -15,12 +15,25 @@ const check = (what, ok) => {
   if (!ok) problems.push(what);
 };
 
+// The only address outside this site that may ever be asked, and only after a click. See "Do not open".
+const LOOKUP = 'https://get.geojs.io/v1/ip/geo.json';
+let allowed = false;
+let asked = 0;
+
 async function open(path, width = 1440, height = 900) {
   const page = await browser.newPage({ viewport: { width, height } });
   page.setDefaultTimeout(8000);
   page.on('pageerror', (e) => check(`no errors on ${path || '/'} (${e.message})`, false));
+  await page.route(LOOKUP, (r) =>
+    r.fulfill({ json: { ip: '203.0.113.7', city: 'Testville', country: 'Nowhere' }, headers: { 'access-control-allow-origin': '*' } }),
+  );
   page.on('request', (r) => {
     const u = r.url();
+    if (u === LOOKUP) {
+      asked += 1;
+      check('the IP lookup only runs after a click', allowed);
+      return;
+    }
     if (!u.startsWith(URL_) && !u.startsWith('data:') && !u.startsWith('mailto:')) check(`no outside requests (${u})`, false);
   });
   page.on('response', (r) => r.status() >= 400 && check(`no missing files (${r.url()})`, false));
@@ -67,6 +80,46 @@ try {
   await page.waitForTimeout(1300);
   check('back button returns to Stephen', (await page.title()) === 'Stephen Dangerfield');
   await page.close();
+
+  const room = await open('');
+  await room.waitForTimeout(3500);
+  await room.mouse.move(400, 85);
+  await room.mouse.down();
+  await room.mouse.move(920, 195, { steps: 10 });
+  await room.mouse.up();
+  await room.locator('.desk.lf:not(.duck)').waitFor();
+  check('the robot moves out from under a window', true);
+  await room.locator('.menu button').last().click();
+  check('a menu item reacts when its window is already open', (await room.locator('[data-w=msgs].nud1').count()) === 1);
+  await room.locator('.dico').click();
+  await room.getByText('Lasted').waitFor();
+  check('the folder opens without asking anyone', asked === 0);
+  allowed = true;
+  await room.getByText('Do my IP').click();
+  await room.getByText('203.0.113.7').waitFor();
+  check('the folder shows the IP when asked', asked === 1);
+  allowed = false;
+  await room.close();
+
+  const chat = await open('dangeros/');
+  await chat.waitForTimeout(600);
+  await chat.locator('.menu button').nth(2).click();
+  const ask = async (text) => {
+    const before = await chat.locator('.msg.them:not(.dots)').count();
+    await chat.getByLabel('Message', { exact: true }).fill(text);
+    await chat.keyboard.press('Enter');
+    await chat.waitForFunction(
+      (n) => document.querySelectorAll('.msg.them:not(.dots)').length > n && !document.querySelector('.dots'),
+      before,
+    );
+    return (await chat.locator('.msg.them:not(.dots)').allInnerTexts()).slice(before).join(' ');
+  };
+  await chat.waitForFunction(() => document.querySelectorAll('.msg.them').length >= 2 && !document.querySelector('.dots'));
+  check('the monster is honest about being written', (await ask('are you an AI?')).includes('written answers'));
+  check('a repeated question gets a new answer', (await ask('is my data safe?')) !== (await ask('is my data safe?')));
+  await ask('updating the CRM');
+  check('a task gets a plan that fits it', (await ask('every week')).includes('52 times'));
+  await chat.close();
 
   for (const [width, height] of [
     [1440, 900],

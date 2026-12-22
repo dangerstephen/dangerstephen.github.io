@@ -8,6 +8,7 @@ export const Watching = ({ w, desk, state }) => {
   return (
     <Window name="watch" title={words.title} w={w}>
       <div style="padding: 16px 20px 18px; display: flex; flex-direction: column; gap: 7px; overflow: auto">
+        {words.intro && <p style="margin: 0 0 6px; font-size: 15px; line-height: 1.35; color: var(--dim)">{words.intro}</p>}
         {notices(state.who, desk.stats()).map((text) => (
           <p style="margin: 0; line-height: 1.3">{text}</p>
         ))}

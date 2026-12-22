@@ -6,7 +6,7 @@ export const Window = ({ name, title, label, w, height, full, raw, children }) =
   <section
     data-w={name}
     tabindex="-1"
-    class={['win', full && 'full', w.max && 'max'].filter(Boolean).join(' ')}
+    class={['win', full && 'full', w.max && 'max', w.nudge && 'nud' + (w.nudge % 2)].filter(Boolean).join(' ')}
     aria-label={label || title}
     onPointerDown={w.raise}
     style={`left: ${w.x}px; top: ${w.y}px; z-index: ${w.z}; width: ${w.width}px` + (height ? `; height: ${height}px` : '')}

@@ -1,3 +1,5 @@
+import { kindOf } from './tasks.js';
+
 // Everything dangerOS Studios says and sells.
 export const landing = {
   text: "dangerOS Studios builds AI that learns how you work and eats the boring parts. You get so good at your job, it's a little dangerous.",
@@ -58,15 +60,22 @@ export const services = [
 
 // Files on the desktop: name, x, y on a 1440 by 900 screen.
 export const files = [
-  ['weekly report', 660, 540],
-  ['inbox (4,812)', 790, 540],
-  ['status update', 660, 660],
-  ['copy paste', 790, 660],
+  ['weekly report', 660, 588],
+  ['inbox (4,812)', 790, 588],
+  ['status update', 660, 690],
+  ['copy paste', 790, 690],
 ];
 export const moreFiles = ['meeting notes', 'expense receipts', 'follow-up emails', 'final_FINAL_v7'];
 
-// Pretend work shown in the "eating now" window. It is always labeled as a demo. Keep that label.
-export const demos = {
+// The "live demo" window.
+export const demo = {
+  text: 'Pick a task. The monster does the steps, shows its work, and waits for your OK.',
+  tasks: ['weekly report', 'inbox (4,812)', 'monday meeting prep', 'copy paste'],
+};
+
+// Pretend work for the desktop files. It is always labeled as a demo. Keep that label.
+// Tasks a visitor types get their steps from tasks.js.
+const demos = {
   'monday meeting prep': ["read last week's notes", 'found 3 loose ends', 'wrote the agenda', 'made a one-page brief'],
   'weekly report': [
     'opened your last 6 reports',
@@ -78,4 +87,6 @@ export const demos = {
   'status update': ['checked what actually shipped', "skipped what didn't", 'wrote five honest lines', 'lined up who gets it'],
   'copy paste': ['watched you do it once', 'matched every column', 'moved 640 rows', 'checked them twice'],
 };
-export const anyDemo = ['learned how you do it', 'made a plan', 'did the boring part', 'checked its own work'];
+const anyDemo = ['learned how you do it', 'made a plan', 'did the boring part', 'checked its own work'];
+
+export const stepsFor = (task) => demos[task] || kindOf(task).steps || anyDemo;

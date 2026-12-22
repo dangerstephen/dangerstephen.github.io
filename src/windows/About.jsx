@@ -1,11 +1,15 @@
 import { h } from 'preact';
 import { Window, Page } from './Window.jsx';
+import { TwoFaces } from '../characters/Avatar.jsx';
 import { about, links } from '../content/stephen.js';
 
-export const About = ({ w, desk }) => (
+export const About = ({ w, desk, state }) => (
   <Window name="about" title="about me" w={w} height={700} full>
     <Page>
-      <h2 style="margin: 0; font-size: 42px; line-height: 1; letter-spacing: -0.035em">{about.title}</h2>
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 18px; padding-top: 10px">
+        <h2 style="margin: 0; font-size: 42px; line-height: 1; letter-spacing: -0.035em">{about.title}</h2>
+        <TwoFaces size={124} real={state.real} onFlip={() => desk.setState({ real: !state.real })} />
+      </div>
       {about.intro.map((text) => (
         <p style="margin: 0; font-size: 19px">{text}</p>
       ))}

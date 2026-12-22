@@ -6,8 +6,10 @@ Everything people read on the site is in this folder. This repo is public, so on
 |---|---|
 | `stephen.js` | Bio, experience, projects, links, contact email |
 | `dangeros.js` | Headline text, services, desktop files, demo steps |
-| `chat.js` | What both sides of the chat say |
-| `characters.js` | Robot and monster lines, and the "watching you" list |
+| `chat.js` | What both sides of the chat say, by topic |
+| `tasks.js` | What the monster knows about common boring tasks |
+| `context.js` | The "Do not open" folder |
+| `characters.js` | Robot and monster lines, what they say as windows open and move, and the "what it knows" list |
 
 ## Three voices
 
