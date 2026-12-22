@@ -1,6 +1,2 @@
-*/bootstrap.min.css
-*/themify-icons.css
+node_modules/
 .DS_Store
-*/bootstrap.min.js
-*/jquery.min.js
-fonts

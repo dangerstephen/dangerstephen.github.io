@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://stephendangerfield.com/sitemap.xml
