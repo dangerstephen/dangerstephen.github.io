@@ -1,0 +1,20 @@
+{
+  "name": "stephendangerfield.com",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "node scripts/serve.mjs",
+    "test": "node tests/smoke.mjs",
+    "format": "prettier --write \"src/**/*.{js,jsx,css}\" \"scripts/*.mjs\" \"tests/*.mjs\""
+  },
+  "prettier": { "printWidth": 140, "singleQuote": true },
+  "devDependencies": {
+    "@fontsource-variable/figtree": "^5.2.0",
+    "@fontsource-variable/outfit": "^5.2.0",
+    "esbuild": "^0.25.0",
+    "playwright-core": "^1.55.0",
+    "preact": "^10.27.0",
+    "prettier": "^3.6.0"
+  }
+}
