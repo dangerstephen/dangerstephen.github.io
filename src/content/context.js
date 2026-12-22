@@ -7,7 +7,7 @@ export const secret = {
   text: "It said do not open. That already tells me something about you. And as we know, context matters. So here's yours.",
   ask: 'Do my IP and location',
   asking: 'Asking around…',
-  askNote: 'This one asks GeoJS, an outside lookup service, so it waits for your click.',
+  askNote: 'This asks GeoJS, an outside service, so it waits for your click.',
   failed: 'Something blocked it. A good ad blocker, probably. Nicely done.',
   endTitle: "And that's just metadata.",
   endText:
@@ -56,7 +56,7 @@ export function dossier({ stats, heldOut, times, battery, net }) {
       times > 1 ? 'Opened ' + times + ' times' : 'Lasted ' + say(heldOut),
       times > 1 ? 'It has not changed. You have not either.' : heldOut < 20 ? 'Barely tried.' : heldOut < 90 ? 'Respectable.' : 'So close.',
     ],
-    ['Time on my site', stats.time, 'Still counting.'],
+    ['Time here', stats.time, 'Still counting.'],
     stats.phone
       ? ['Thumb work', stats.taps + (stats.taps === 1 ? ' tap' : ' taps'), 'I felt every one.']
       : [

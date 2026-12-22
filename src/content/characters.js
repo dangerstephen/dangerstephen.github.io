@@ -1,6 +1,7 @@
 // Lines for the robot (me) and the monster (os). Both always speak in lowercase.
 export const lines = {
-  hello: { me: 'harmless. mostly.', os: 'drag a file here. i bite.', osSmall: 'feed me. i bite.' },
+  // the robot belongs to Stephen. it is not Stephen.
+  hello: { me: "i'm with him.", os: 'drag a file here. i bite.', osSmall: 'feed me. i bite.' },
   hint: 'psst. my other half is up there.',
   idle: { me: 'still there? no rush.', os: 'you stopped moving. i noticed.' },
   pokes: {
@@ -12,7 +13,8 @@ export const lines = {
   afterFifth: { os: 'burp. here you go.', osPhone: 'i count everything.' },
   chewing: (task, count) => ['mm. ' + task + '.', 'crunchy.', 'you did this by hand?', 'gone. forever.'][count % 4],
   drag: { over: 'drop it.', near: 'ooh. gimme.', dropped: 'tease.' },
-  empty: 'feed me something first.',
+  empty: 'type a task first. a boring one.',
+  ready: 'all yours. check it first.',
   allDone: 'all done. go outside.',
   moreWork: 'more work showed up. typical.',
   approved: 'good human.',
@@ -34,8 +36,8 @@ export const lines = {
     },
     os: {
       msgs: ['ask me about AI. a real question.', 'i am right here.'],
-      jobs: ['pick a task. watch me eat it.', 'it is open. this one. pick a task.'],
-      watch: ['everything i know about you. live.', 'already watching. look here.'],
+      demo: ['watch closely. i chew fast.', 'fine. one more.'],
+      watch: ['everything i know. live.', 'already watching. look here.'],
       services: ['six ways to feed me.', 'still six.'],
       start: ['back to the start.', 'you are here.'],
     },
@@ -46,8 +48,8 @@ export const lines = {
       'just thinking about roadmaps.',
       'beep. sorry. habit.',
       ({ clock }) => 'it is ' + clock + '. i checked twice.',
-      'you can move the windows. i will get out of the way.',
-      'the folder says do not open. i am just reading it out loud.',
+      ({ phone }) => (phone ? 'try the switch up top. my cousin lives there.' : 'you can move the windows. i will get out of the way.'),
+      ({ phone }) => (phone ? 'one of those icons says keep out.' : 'the folder says do not open.') + ' i am just reading it out loud.',
       ({ name }) => (name ? name + ' is a good name.' : 'he would like to know your name.'),
       'i do not sleep. okay, i do sleep.',
       'my antenna is mostly for looks.',
@@ -58,7 +60,7 @@ export const lines = {
       'someone, somewhere, is copying and pasting. i can smell it.',
       ({ task }) => (task ? 'still thinking about ' + task + '.' : 'tell me what you hate.'),
       ({ clock }) => clock + '. snack time.',
-      'try to cover me with a window. go on.',
+      ({ phone }) => (phone ? 'poke me. see what happens.' : 'try to cover me with a window. go on.'),
       'i never blink first. okay, i blinked.',
       'stephen says i have to be nice.',
     ],
@@ -68,9 +70,9 @@ export const lines = {
 };
 
 export const watching = {
-  me: { title: 'what i noticed', bold: 'You found it.', text: 'This never leaves the page. I just like company.' },
+  me: { title: 'What I noticed', bold: 'You found it.', text: 'This never leaves the page. I just like company.' },
   os: {
-    title: 'what it knows',
+    title: 'What it knows',
     intro: 'i pay attention while you are here. this list is all of it, and it updates as you move.',
     bold: 'Creepy? A little.',
     text: 'Good help pays attention, so you only explain things once. You see everything it knows, and it forgets when you say so.',

@@ -126,7 +126,9 @@ const stephenTopics = [
       ({ name, stats }) => [
         (name ? "You're " + name + ", and you've" : "You've") + ' been here ' + stats.time + '.',
         stats.phone ? 'You tapped ' + stats.taps + ' times.' : 'Your mouse has moved about ' + stats.feet + ' feet.',
-        'There is a folder on my desktop that knows more. I would not open it.',
+        stats.phone
+          ? 'One of the icons knows more. It says keep out.'
+          : 'There is a folder on my desktop that knows more. I would not open it.',
       ],
     ],
     next: ['What is dangerOS?', 'Why does context matter?'],
@@ -322,7 +324,10 @@ const stephenTopics = [
     id: 'site',
     when: [/(this|your) (site|website|page)|how did you (make|build)|design/],
     say: [
-      ['It is a small computer with two accounts: mine and the monster’s. The switch is up top.', 'Try dragging a window over the robot.'],
+      [
+        'It is a small computer with two accounts: mine and the monster’s. The switch is up top.',
+        'On a computer, try dragging a window over the robot.',
+      ],
       ['No cookies, no trackers. It pays attention while you are here, and forgets when you leave.'],
     ],
     next: ['What do you know about me?', 'What is dangerOS?'],
@@ -449,7 +454,7 @@ const monsterTopics = [
         'you show it the job once. it does the middle. you approve the end.',
         { open: 'services', title: 'Everything we do' },
       ],
-      ['think of the task you put off until friday. i am for that one.', { open: 'jobs', title: 'Watch a demo' }],
+      ['think of the task you put off until friday. i am for that one.', { open: 'demo', title: 'Watch a demo' }],
     ],
     next: ['is my data safe?', 'what does it cost?', 'where do i start?'],
   },
@@ -526,7 +531,7 @@ const monsterTopics = [
       [
         'a chatbot talks. an agent does things: opens the file, fills in the form, checks its own work.',
         'a good one knows when to stop and ask.',
-        { open: 'jobs', title: 'Watch a demo' },
+        { open: 'demo', title: 'Watch a demo' },
       ],
       [
         'if the steps never change, use plain old automation. cheaper. no teeth needed.',
@@ -807,6 +812,8 @@ function monsterReply(text, { step, mind, asked, ...know }) {
       return {
         lines: [
           'watch this.',
+          // computers play it next to the chat. phones get a card to tap, so nobody is pulled out of the conversation
+          ...(know.stats.phone ? [{ open: 'demo', title: 'Watch me eat it', task }] : []),
           'that was a demo. for the real thing, tell Stephen. i filled in the form for you.',
           email(
             'Email Stephen',
@@ -815,7 +822,7 @@ function monsterReply(text, { step, mind, asked, ...know }) {
           ),
         ],
         step: 'after',
-        eat: task || 'your task',
+        eat: know.stats.phone ? undefined : task || 'your task',
       };
     if (/^(no|nope|not|nah|later|maybe)\b/.test(low)) return { lines: take(mind, 'notyet', notYet, know).lines, step: 'after' };
   }

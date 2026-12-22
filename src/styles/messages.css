@@ -1,0 +1,407 @@
+/* The chat. Built to feel like the messages app people already know. */
+.im {
+  flex-direction: row;
+}
+.side {
+  flex: none;
+  width: 258px;
+  box-sizing: border-box;
+  padding: 0 10px;
+  background: var(--side);
+  border-right: 1px solid var(--line);
+}
+.side-top {
+  position: relative;
+  padding: 47px 10px 10px;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.who {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 9px 10px;
+  border-radius: 13px;
+}
+.who > span:last-child {
+  min-width: 0;
+  line-height: 1.28;
+}
+.who strong {
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+}
+.who span span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--dim);
+  font-size: 14px;
+}
+.who.sel {
+  background: var(--acc);
+  color: #fff;
+}
+.who.sel span span {
+  color: rgba(255, 255, 255, 0.86);
+}
+.dot-face {
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #1b1036;
+}
+.os .dot-face {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+.dot-face.plain {
+  background: #b9b9c4;
+  color: #17171b;
+  font-size: 15px;
+  font-weight: 700;
+}
+@media (hover: hover) {
+  button.who:not(.sel):hover {
+    background: var(--fill);
+  }
+}
+
+.talk {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.talk-top {
+  position: relative;
+  flex: none;
+  padding: 11px 56px 9px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  text-align: center;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.talk-top h1 {
+  margin-top: 6px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.log {
+  flex: 1;
+  min-height: 0;
+  padding: 12px 20px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--press) transparent;
+}
+.log > * {
+  flex: none;
+}
+.log-day,
+.log-read {
+  color: var(--dim);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.log-day {
+  margin-bottom: 8px;
+  text-align: center;
+}
+.log-day strong {
+  font-weight: 600;
+}
+.log-read {
+  align-self: flex-end;
+  margin: 3px 4px 5px;
+}
+
+/* bubbles */
+.msg {
+  position: relative;
+  max-width: 74%;
+  box-sizing: border-box;
+  padding: 7px 14px 8px;
+  border-radius: 19px;
+  font-size: 17px;
+  line-height: 1.31;
+  overflow-wrap: anywhere;
+  animation: say 0.5s var(--bouncy);
+  transform-origin: 0 100%;
+}
+@keyframes say {
+  from {
+    transform: scale(0.72);
+    opacity: 0;
+  }
+}
+.them {
+  align-self: flex-start;
+  background: var(--them);
+}
+.mine {
+  align-self: flex-end;
+  background: var(--acc);
+  color: #fff;
+  transform-origin: 100% 100%;
+}
+.gap {
+  margin-top: 9px;
+}
+.tail:after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  width: 20px;
+  height: 18px;
+}
+.tail.them:after {
+  left: -6px;
+  background: var(--them);
+  clip-path: path('M6 0 V5 C6 11.5 3.8 15.4 0 17.6 C5.4 18.6 10.6 17.3 14.2 14.2 L19 10 V0 Z');
+}
+.tail.mine:after {
+  right: -6px;
+  background: var(--acc);
+  clip-path: path('M14 0 V5 C14 11.5 16.2 15.4 20 17.6 C14.600 18.6 9.400 17.3 5.800 14.2 L1 10 V0 Z');
+}
+.react {
+  position: absolute;
+  left: -20px;
+  top: -20px;
+  width: 31px;
+  height: 31px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--them);
+  box-shadow: 0 0 0 2px var(--paper);
+  font-size: 16px;
+  animation: arrive 0.6s var(--bouncy);
+}
+.dots {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 37px;
+  padding: 0 15px;
+}
+.dots i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--dim);
+  animation: dots 1.3s infinite;
+}
+.dots i:nth-child(2) {
+  animation-delay: 0.18s;
+}
+.dots i:nth-child(3) {
+  animation-delay: 0.36s;
+}
+@keyframes dots {
+  0%,
+  60%,
+  100% {
+    opacity: 0.32;
+  }
+  28% {
+    opacity: 1;
+  }
+}
+
+/* cards inside the chat */
+.card {
+  align-self: flex-start;
+  width: 290px;
+  max-width: 88%;
+  overflow: hidden;
+  border-radius: 19px;
+  background: var(--them);
+  animation: say 0.5s var(--bouncy);
+  transform-origin: 0 100%;
+  transition: transform 0.45s var(--snappy);
+}
+.card:active {
+  transform: scale(0.975);
+  transition-duration: 0.1s;
+}
+.card-art {
+  display: grid;
+  place-items: center;
+  height: 124px;
+  background: radial-gradient(70% 110% at 50% 120%, #7a1a41 0, rgba(122, 26, 65, 0) 100%), #1b1036;
+}
+.card-text {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 12px 12px 14px;
+  line-height: 1.3;
+}
+.card-text > span:not(.app) {
+  flex: 1;
+  min-width: 0;
+}
+.card-text .app {
+  width: 40px;
+}
+.card-text strong {
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+}
+.card-text .sign {
+  color: var(--dim);
+}
+
+/* suggestions and the box to type in */
+.asks {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  padding: 4px 16px 10px;
+  min-height: 35px;
+}
+.asks .chip {
+  animation: say 0.4s var(--snappy) backwards;
+}
+.compose {
+  position: relative;
+  flex: none;
+  padding: 0 16px 16px;
+}
+.compose input {
+  width: 100%;
+  height: 42px;
+  box-sizing: border-box;
+  padding: 0 46px 1px 17px;
+  border: 0;
+  border-radius: 21px;
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--line);
+  font-size: 17px;
+}
+.compose input::placeholder {
+  color: var(--dim);
+  opacity: 0.85;
+}
+.compose input:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--acc);
+}
+.compose button {
+  position: absolute;
+  right: 21px;
+  top: 5px;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--acc);
+  color: #fff;
+  transition:
+    transform 0.45s var(--bouncy),
+    background-color 0.2s,
+    color 0.2s;
+}
+/* nothing to send yet */
+.compose .empty {
+  background: var(--fill);
+  color: var(--dim);
+  transform: scale(0.92);
+}
+.compose button:active {
+  transform: scale(0.86);
+  transition-duration: 0.1s;
+}
+
+/* ---------------------------------------------------------------- phones */
+.ph .talk-top {
+  padding: 17px 60px 10px;
+}
+.ph .talk-top:before {
+  content: '';
+  position: absolute;
+  left: calc(50% - 18px);
+  top: 7px;
+  width: 36px;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--press);
+}
+.ph .talk-top h1 {
+  margin-top: 5px;
+  font-size: 15px;
+}
+.ph .talk-top .small {
+  font-size: 13px;
+  line-height: 1.3;
+}
+.ph .talk .tb-x {
+  top: 18px;
+}
+.ph .log {
+  padding: 12px 18px 10px;
+  scrollbar-width: none;
+}
+.ph .msg {
+  max-width: 80%;
+}
+/* one line you can slide sideways, so the chat keeps the room */
+.ph .asks {
+  flex-wrap: nowrap;
+  gap: 8px;
+  padding: 6px 16px 11px;
+  overflow: auto hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 34px), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 34px), transparent 100%);
+}
+.ph .asks::-webkit-scrollbar {
+  display: none;
+}
+.ph .asks .chip {
+  min-height: 38px;
+  font-size: 16px;
+}
+.ph .compose {
+  padding: 0 14px calc(12px + env(safe-area-inset-bottom));
+}
+.ph.kb .compose {
+  padding-bottom: 10px;
+}
+/* less header while typing, more conversation */
+.ph.kb .talk-top {
+  padding: 18px 60px 8px;
+}
+.ph.kb .talk-top .ava,
+.ph.kb .talk-top .dot-face {
+  display: none;
+}
+.ph.kb .talk-top h1 {
+  margin: 0;
+}
+.ph .compose button {
+  right: 19px;
+}

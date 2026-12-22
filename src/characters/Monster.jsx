@@ -8,7 +8,7 @@ export const Monster = ({ eye }) => (
     <path d="M206 200 V52 L272 4 V200 Z" fill="#FF4D6D"></path>
     <path d="M206 52 L272 4 V34 L206 82 Z" fill="#FFD9DF"></path>
     <path d="M206 104 L272 56 V78 L206 126 Z" fill="#C81E43"></path>
-    <rect x="2" y="120" width="270" height="300" rx="62" fill="url(#gm)"></rect>
+    <rect x="2" y="120" width="270" height="800" rx="62" fill="url(#gm)"></rect>
     <g class="lid">
       <g>
         <clipPath id="eyeclip">
@@ -16,7 +16,7 @@ export const Monster = ({ eye }) => (
         </clipPath>
         <g clip-path="url(#eyeclip)">
           <rect x="50" y="130" width="150" height="150" fill="#fff"></rect>
-          <g ref={eye}>
+          <g ref={eye} class="look">
             <g class="pu">
               <path d="M124 162 Q144 206 124 250 Q104 206 124 162 Z" fill="#241447"></path>
             </g>

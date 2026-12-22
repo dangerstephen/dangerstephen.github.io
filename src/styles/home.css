@@ -1,0 +1,263 @@
+/* The phone home screen, and the "task you hate" box that computers show in the start window. */
+.feed {
+  display: flex;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 17px;
+  background: var(--fill);
+  box-shadow: inset 0 0 0 1px var(--line);
+  transition: box-shadow 0.2s;
+}
+.feed:has(input:focus) {
+  box-shadow: inset 0 0 0 2px #ff8ea3;
+}
+.feed input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  font-size: 18px;
+}
+.feed input:focus-visible {
+  outline: none;
+}
+.feed input::placeholder {
+  color: var(--dim);
+  opacity: 1;
+}
+.feed .btn {
+  min-height: 44px;
+  border-radius: 11.5px;
+  padding: 0 19px;
+}
+/* asked to eat nothing */
+.feed.no {
+  animation: no 0.4s;
+}
+@keyframes no {
+  20%,
+  60% {
+    transform: translateX(-7px);
+  }
+  40%,
+  80% {
+    transform: translateX(7px);
+  }
+}
+
+.home {
+  position: absolute;
+  z-index: 1;
+  inset: var(--top) 0 auto;
+  max-width: 600px;
+  margin: 0 auto;
+  padding: clamp(12px, 3cqh, 40px) 22px 0;
+  transition:
+    opacity 0.25s,
+    transform 0.5s var(--smooth);
+}
+/* a card is open on top of it */
+.ph.busy .home {
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(0.97);
+}
+.hero {
+  font-size: 50px;
+  font-size: clamp(40px, 13.2cqw, 60px);
+  line-height: 0.98;
+  letter-spacing: -0.032em;
+}
+.sub {
+  margin-top: 11px;
+  font-size: 20px;
+  line-height: 1.36;
+  color: rgba(29, 29, 31, 0.8);
+}
+.os .hero {
+  font-size: clamp(40px, 13.6cqw, 62px);
+  line-height: 0.96;
+}
+.os .sub {
+  font-size: 18px;
+  line-height: 1.4;
+  color: rgba(247, 245, 250, 0.84);
+}
+.home .feed {
+  margin-top: 16px;
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+}
+.try {
+  margin-top: 11px;
+}
+.home .chip {
+  min-height: 38px;
+  background: rgba(255, 255, 255, 0.09);
+  box-shadow: none;
+}
+/* bottom left, next to the monster */
+.home-go {
+  position: absolute;
+  z-index: 3;
+  left: max(22px, calc(50cqw - 278px));
+  bottom: calc(var(--dock) + 18px);
+  background: rgba(255, 255, 255, 0.12);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  transition:
+    transform 0.45s var(--snappy),
+    opacity 0.25s;
+}
+.ph.kb .try {
+  display: none;
+}
+.ph.busy .home-go,
+.ph.kb .home-go {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* a message arriving on the home screen, like the lock screen on a phone */
+.note {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin-top: 17px;
+  padding: 12px 13px;
+  box-sizing: border-box;
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.7);
+  -webkit-backdrop-filter: blur(24px) saturate(1.8);
+  backdrop-filter: blur(24px) saturate(1.8);
+  box-shadow:
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.8),
+    0 8px 26px rgba(40, 70, 150, 0.16);
+  transition: transform 0.45s var(--snappy);
+  animation: note 0.8s 0.5s var(--bouncy) backwards;
+}
+@keyframes note {
+  from {
+    transform: translateY(-26px) scale(0.9);
+    opacity: 0;
+  }
+}
+.note:active {
+  transform: scale(0.975);
+  transition-duration: 0.1s;
+}
+.note-face {
+  position: relative;
+}
+.note-face .app {
+  position: absolute;
+  right: -5px;
+  bottom: -3px;
+  width: 20px;
+}
+.note-text {
+  min-width: 0;
+  line-height: 1.3;
+}
+.note-text strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+}
+.note-text > span {
+  display: block;
+  min-height: 20px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 15px;
+}
+.note .btn {
+  min-height: 34px;
+  padding: 0 15px;
+  font-size: 15px;
+}
+
+/* tablets held upright */
+@container desk (min-width: 600px) {
+  .home {
+    padding-top: 6cqh;
+  }
+  .home .hero {
+    font-size: 74px;
+  }
+  .home .sub {
+    font-size: 23px;
+  }
+}
+/* small phones: the monster matters more than the second suggestion */
+@container desk (max-height: 610px) and (max-width: 539px) {
+  .home {
+    padding-top: 6px;
+  }
+  .home .hero {
+    font-size: 11.6cqw;
+  }
+  .home .sub {
+    margin-top: 8px;
+    font-size: 17px;
+  }
+  .home .feed,
+  .note {
+    margin-top: 12px;
+  }
+  .try {
+    display: none;
+  }
+}
+/* phones held sideways: words on the left, creature and dock on the right */
+@container desk (max-height: 480px) and (min-width: 540px) {
+  .home {
+    right: 46%;
+    max-width: none;
+    padding: 4px 0 0 22px;
+  }
+  .home .hero {
+    font-size: 36px;
+  }
+  .home .sub {
+    margin-top: 6px;
+    font-size: 16px;
+  }
+  .home .note,
+  .home .feed {
+    margin-top: 12px;
+  }
+  .try,
+  .home-go {
+    display: none;
+  }
+  .dock.dock {
+    left: 55%;
+    right: 14px;
+    padding: 9px 6px;
+    border-radius: 24px;
+  }
+  .dock .app {
+    width: 46px;
+  }
+  .dock .lab {
+    display: none;
+  }
+  .creature.creature {
+    --dock: calc(64px + var(--gap));
+    right: 9%;
+  }
+  .ph.busy .say.say {
+    max-width: calc(44cqw - var(--cw) - 9cqw);
+  }
+  .win.win:not(.full) {
+    right: 46%;
+    left: 12px;
+    max-height: calc(100% - var(--top) - 14px);
+  }
+}

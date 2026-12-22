@@ -1,0 +1,410 @@
+/* Fonts, colors, motion, and the small pieces every window uses. */
+
+/* Served from this site, so no visitor data goes to a font company. */
+@font-face {
+  font-family: Figtree;
+  src: url(figtree.woff2) format('woff2');
+  font-weight: 300 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: Outfit;
+  src: url(outfit.woff2) format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+/* Motion. smooth: no bounce. snappy: a hint. bouncy: playful. slide: how sheets move on a phone. */
+:root {
+  --smooth: cubic-bezier(0.22, 1, 0.36, 1);
+  --snappy: cubic-bezier(0.3, 1.2, 0.4, 1);
+  --bouncy: cubic-bezier(0.3, 1.55, 0.5, 1);
+  --slide: cubic-bezier(0.32, 0.72, 0, 1);
+}
+/* real springs, where the browser can draw them */
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    --smooth: linear(
+      0,
+      0.033,
+      0.11,
+      0.208,
+      0.311,
+      0.411,
+      0.504,
+      0.586,
+      0.658,
+      0.72,
+      0.772,
+      0.815,
+      0.851,
+      0.88,
+      0.904,
+      0.924,
+      0.939,
+      0.952,
+      0.962,
+      0.97,
+      0.976,
+      0.981,
+      0.985,
+      0.989,
+      0.991,
+      0.993,
+      0.995,
+      0.996,
+      0.997,
+      0.997,
+      1
+    );
+    --snappy: linear(
+      0,
+      0.031,
+      0.107,
+      0.207,
+      0.317,
+      0.426,
+      0.529,
+      0.621,
+      0.702,
+      0.771,
+      0.828,
+      0.874,
+      0.911,
+      0.939,
+      0.961,
+      0.977,
+      0.989,
+      0.997,
+      1.002,
+      1.005,
+      1.007,
+      1.008,
+      1.008,
+      1.007,
+      1.007,
+      1.006,
+      1.005,
+      1.004,
+      1.003,
+      1.003,
+      1
+    );
+    --bouncy: linear(
+      0,
+      0.047,
+      0.16,
+      0.308,
+      0.465,
+      0.615,
+      0.747,
+      0.856,
+      0.94,
+      1.001,
+      1.04,
+      1.063,
+      1.072,
+      1.072,
+      1.066,
+      1.056,
+      1.044,
+      1.033,
+      1.023,
+      1.014,
+      1.007,
+      1.002,
+      0.998,
+      0.996,
+      0.995,
+      0.995,
+      0.995,
+      0.996,
+      0.996,
+      0.997,
+      1
+    );
+  }
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: #b4d2ff;
+  -webkit-text-size-adjust: 100%;
+}
+html.os,
+html.os body {
+  background: #150d22;
+}
+
+/* Stephen's colors, then dangerOS. Everything else uses these names. */
+.desk {
+  --ink: #1d1d1f;
+  --dim: #5f5f67;
+  --line: rgba(20, 30, 70, 0.11);
+  --fill: rgba(20, 30, 70, 0.06);
+  --press: rgba(20, 30, 70, 0.12);
+  --acc: #0a6fea;
+  --win: rgba(255, 255, 255, 0.88);
+  --paper: #fff;
+  --side: rgba(232, 238, 250, 0.66);
+  --them: #e9e9ee;
+  --glass: rgba(255, 255, 255, 0.5);
+  --edge: rgba(255, 255, 255, 0.55);
+  --on: #1d1d1f;
+  --good: #34c77b;
+  --shade: 25, 40, 100;
+  color: var(--ink);
+  font:
+    400 17px/1.47 -apple-system,
+    BlinkMacSystemFont,
+    Figtree,
+    'Segoe UI',
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+.desk.os {
+  --ink: #f7f5fa;
+  --dim: #b4aac6;
+  --line: rgba(255, 255, 255, 0.12);
+  --fill: rgba(255, 255, 255, 0.09);
+  --press: rgba(255, 255, 255, 0.16);
+  --acc: #d9294f;
+  --win: rgba(32, 24, 46, 0.86);
+  --paper: #1d1529;
+  --side: rgba(255, 255, 255, 0.045);
+  --them: #3a3149;
+  --glass: rgba(66, 50, 90, 0.46);
+  --edge: rgba(255, 255, 255, 0.16);
+  --on: #fff;
+  --good: #5be3a4;
+  --shade: 0, 0, 0;
+}
+::selection {
+  background: rgba(61, 123, 255, 0.28);
+}
+.os ::selection {
+  background: rgba(255, 77, 109, 0.42);
+}
+
+/* plain elements. :where keeps these weak, so any class wins. */
+:where(.desk) :where(h1, h2, h3, p, ul, dl, dd) {
+  margin: 0;
+  padding: 0;
+}
+:where(.desk) :where(h1, h2, h3) {
+  font-weight: 700;
+  text-wrap: balance;
+}
+:where(.desk) :where(p) {
+  text-wrap: pretty;
+}
+:where(.desk) :where(ul) {
+  list-style: none;
+}
+:where(.desk) :where(button) {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+:where(.desk) :where(input) {
+  font: inherit;
+  color: inherit;
+}
+:where(.desk) :where(a) {
+  color: inherit;
+}
+.desk svg {
+  display: block;
+  flex: none;
+}
+.desk .mark {
+  overflow: visible;
+}
+.desk :focus-visible {
+  outline: 3px solid var(--acc);
+  outline-offset: 2px;
+}
+.os :focus-visible {
+  outline-color: #ff8ea3;
+}
+
+/* text sizes */
+.t1 {
+  font-size: 38px;
+  line-height: 1.06;
+  letter-spacing: -0.024em;
+}
+.t3 {
+  font-size: 20px;
+  line-height: 1.25;
+  letter-spacing: -0.012em;
+}
+.lead {
+  font-size: 20px;
+  line-height: 1.42;
+}
+.small {
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--dim);
+}
+.dim {
+  color: var(--dim);
+}
+/* the dangerOS wordmark */
+.wm {
+  font-family: Outfit, sans-serif;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.wm > span {
+  font-weight: 300;
+}
+
+/* buttons. btn: does something. chip: a suggestion. more: goes somewhere. */
+.btn,
+.chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  flex: none;
+  box-sizing: border-box;
+  white-space: nowrap;
+  text-decoration: none;
+  transition:
+    transform 0.45s var(--snappy),
+    background-color 0.15s;
+}
+.btn {
+  min-height: 40px;
+  padding: 0 18px;
+  border-radius: 99px;
+  background: var(--fill);
+  font-size: 16px;
+  font-weight: 600;
+}
+.btn.main {
+  background: var(--acc);
+  color: #fff;
+}
+.btn.go {
+  background: var(--good);
+  color: #0c2a1c;
+}
+.chip {
+  min-height: 35px;
+  padding: 0 14px;
+  border-radius: 99px;
+  box-shadow: inset 0 0 0 1px var(--line);
+  font-size: 15px;
+  line-height: 1.2;
+}
+.chip.on {
+  background: var(--fill);
+  box-shadow: inset 0 0 0 1.5px var(--dim);
+}
+.more {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-weight: 600;
+  color: var(--acc);
+}
+.os .more {
+  color: #ff8ea3;
+}
+.more .sign {
+  transition: transform 0.4s var(--snappy);
+}
+.btn:active,
+.chip:active {
+  transform: scale(0.955);
+  transition-duration: 0.1s;
+}
+@media (hover: hover) {
+  .btn:hover,
+  .chip:hover {
+    background: var(--press);
+  }
+  .btn.main:hover,
+  .btn.go:hover {
+    background: color-mix(in srgb, var(--acc) 88%, #fff);
+  }
+  .btn.go:hover {
+    background: color-mix(in srgb, var(--good) 82%, #fff);
+  }
+  .more:hover .sign {
+    transform: translateX(3px);
+  }
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.ph .btn {
+  min-height: 46px;
+  padding: 0 20px;
+  font-size: 17px;
+}
+.ph .t1 {
+  font-size: 34px;
+}
+
+/* The page before the app starts, for search engines and visitors without JavaScript. */
+.fallback {
+  max-width: 640px;
+  height: 100vh;
+  margin: 0 auto;
+  padding: 40px 24px;
+  box-sizing: border-box;
+  overflow: auto;
+  font:
+    18px/1.5 -apple-system,
+    BlinkMacSystemFont,
+    Figtree,
+    sans-serif;
+  color: #1d1d1f;
+}
+.os .fallback {
+  color: #fff;
+}
+.fallback a {
+  color: inherit;
+}
+.js .fallback {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .desk,
+  .desk *,
+  .desk *:before,
+  .desk *:after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .desk {
+    --win: #fff;
+    --glass: #eaf1ff;
+  }
+  .desk.os {
+    --win: #20182e;
+    --glass: #33264a;
+  }
+}

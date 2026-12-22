@@ -1,72 +1,73 @@
 import { h } from 'preact';
 import { Window } from './Window.jsx';
-import { services } from '../content/dangeros.js';
+import { Beast } from '../characters/Beasts.jsx';
+import { Sign } from '../ui/Icons.jsx';
+import { services, servicesHint, dangerHint } from '../content/dangeros.js';
 
-const Fang = ({ width, color }) => (
-  <svg aria-hidden="true" width={width} height={width * 1.18} viewBox="0 0 22 26" style="flex: none">
-    <path d="M1 1 H21 L11 25 Z" fill={color} />
+const Fang = ({ size, class: name }) => (
+  <svg class={name} aria-hidden="true" width={size} height={size * 1.2} viewBox="0 0 20 24">
+    <path d="M2.500 2.500 H17.500 L10 21 Z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round" />
   </svg>
 );
 
-const Details = ({ service, desk }) => [
-  <p style="margin: 0; font-size: 21px; line-height: 1.35">{service.line}</p>,
-  <div style="display: flex; flex-direction: column; gap: 9px">
-    {service.points.map((point) => (
-      <p style="margin: 0; display: flex; gap: 11px; align-items: baseline">
-        <Fang width={12} color="#D3264C" />
-        {point}
-      </p>
-    ))}
-  </div>,
-  <div style="display: flex; align-items: center; gap: 4px" role="img" aria-label={`Danger level ${service.danger} of 5`}>
-    <span style="margin-right: 8px; font-weight: 600">Danger level</span>
-    {[1, 2, 3, 4, 5].map((n) => (
-      <Fang width={22} color={n <= service.danger ? '#FF4D6D' : 'rgba(150,140,175,.35)'} />
-    ))}
-  </div>,
-  <button class="pill dark" onClick={() => desk.askAbout(service)} style="align-self: flex-start">
-    {service.name === 'Downloads' ? "Tell me when they're ready" : 'Ask about this'}
-  </button>,
-];
+const Tile = ({ service, on, phone, pick }) => (
+  <button class={on ? 'tile on' : 'tile'} style={`--tone: ${service.tone[1]}`} aria-pressed={phone ? undefined : on} onClick={pick}>
+    <span class="tile-name">{service.name}</span>
+    <span class="tile-who">{service.who}</span>
+    <span class="tile-go">
+      <Sign name={phone || on ? 'next' : 'plus'} size={13} width={2.8} />
+    </span>
+    <Beast kind={service.beast} fangs={service.danger} tone={service.tone} />
+  </button>
+);
 
-// Computers: list on the left, details on the right. Phones: details open under each name.
+const Details = ({ service, desk }) => (
+  <div class="svc-more" style={`--tone: ${service.tone[1]}`}>
+    <div class="svc-hero">
+      <h2 class="t1">{service.name}</h2>
+      <p>{service.who}</p>
+      <Beast key={service.name} kind={service.beast} fangs={service.danger} tone={service.tone} id="big-" />
+    </div>
+    <div class="svc-body">
+      <p class="lead">{service.line}</p>
+      <ul class="points">
+        {service.points.map((point) => (
+          <li>
+            <Fang size={10} />
+            {point}
+          </li>
+        ))}
+      </ul>
+      <div class="danger">
+        <strong>Danger level</strong>
+        <span class="fangs" role="img" aria-label={`${service.danger} of 5`}>
+          {[1, 2, 3, 4, 5].map((n) => (
+            <Fang size={17} class={n <= service.danger ? '' : 'no'} />
+          ))}
+        </span>
+        <span class="small">{dangerHint}</span>
+      </div>
+    </div>
+    <div class="svc-ask">
+      <button class="btn main" onClick={() => desk.askAbout(service)}>
+        {service.ask || 'Ask about this'}
+      </button>
+    </div>
+  </div>
+);
+
 export const Services = ({ w, desk, state }) => {
-  const picked = services[Math.max(0, state.service)];
+  const deep = state.phone && state.deep;
   return (
-    <Window name="services" title="services" w={w} height={600} full>
-      <div class="svc" style="flex: 1; min-height: 0; display: flex">
-        <div
-          class="svl"
-          style="width: 290px; flex: none; box-sizing: border-box; background: var(--fill); border-right: 1px solid var(--line); padding: 14px; overflow: auto; display: flex; flex-direction: column; gap: 4px"
-        >
-          {services.map((s, i) => {
-            const on = state.service === i;
-            return (
-              <div>
-                <button
-                  class={on ? 'sv on' : 'sv'}
-                  aria-expanded={on}
-                  onClick={() => desk.setState({ service: state.phone && on ? -1 : i })}
-                >
-                  <strong style="display: block; font-size: 20px; font-weight: 600; line-height: 1.2">{s.name}</strong>
-                  <span class="svf">{s.who}</span>
-                </button>
-                {state.phone && on && (
-                  <div style="padding: 12px 14px 20px; display: flex; flex-direction: column; gap: 16px">
-                    <Details service={s} desk={desk} />
-                  </div>
-                )}
-              </div>
-            );
-          })}
+    <Window name="services" title={deep ? '' : 'Services'} back={deep && { title: 'Services', go: desk.leaveService }} w={w} height={640}>
+      <div class={deep ? 'svc deep' : 'svc'}>
+        <div class="tiles" inert={deep}>
+          {state.phone && <p class="tiles-top small">{servicesHint}</p>}
+          {services.map((s, i) => (
+            <Tile service={s} phone={state.phone} on={!state.phone && state.service === i} pick={() => desk.openService(i)} />
+          ))}
         </div>
-        <div
-          class="svd"
-          style="flex: 1; min-width: 0; padding: 34px 38px; overflow: auto; display: flex; flex-direction: column; gap: 22px"
-        >
-          <h2 style="margin: 0; font-size: 54px; line-height: 0.95; letter-spacing: -0.045em">{picked.name}</h2>
-          <Details service={picked} desk={desk} />
-        </div>
+        <Details service={services[state.service]} desk={desk} />
       </div>
     </Window>
   );

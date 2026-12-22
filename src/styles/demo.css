@@ -1,0 +1,204 @@
+/* The live demo: a task being eaten, one step at a time. */
+.run {
+  padding: 2px 20px 18px;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  scrollbar-width: none;
+}
+.run-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.run-top h2 {
+  font-size: 23px;
+  line-height: 1.15;
+  letter-spacing: -0.016em;
+  overflow-wrap: anywhere;
+}
+.run-top span {
+  flex: none;
+  color: var(--dim);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.run-top .ready {
+  color: var(--good);
+  font-weight: 600;
+}
+/* It never jumps: each step stretches the bar for exactly as long as the step takes. */
+.run-bar {
+  flex: none;
+  height: 6px;
+  margin: 13px 0 9px;
+  border-radius: 3px;
+  background: var(--fill);
+  overflow: hidden;
+}
+.run-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: #ff4d6d;
+  transform: translateX(calc(-100% + var(--p) * 1%));
+  transition:
+    transform var(--t) cubic-bezier(0.35, 0.1, 0.45, 1),
+    background-color 0.35s;
+}
+.run-bar.full i {
+  background: var(--good);
+}
+.step {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 34px;
+  font-size: 16px;
+  line-height: 1.25;
+}
+.step-dot {
+  position: relative;
+  flex: none;
+  width: 21px;
+  height: 21px;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--line);
+}
+.step.now .step-dot {
+  box-shadow: inset 0 0 0 2px rgba(255, 77, 109, 0.25);
+}
+.step.now .step-dot:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(rgba(255, 77, 109, 0) 20%, #ff4d6d 100%);
+  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 2.2px), #000 calc(100% - 2px));
+  mask: radial-gradient(closest-side, transparent calc(100% - 2.2px), #000 calc(100% - 2px));
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+.step.done .step-dot {
+  background: var(--good);
+  box-shadow: none;
+  color: #0c2a1c;
+  animation: arrive 0.5s var(--bouncy);
+}
+.step.done .sign path {
+  stroke-dasharray: 18;
+  animation: draw 0.3s 0.08s ease-out backwards;
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 18;
+  }
+}
+.step-said {
+  animation: said 0.4s var(--smooth);
+}
+@keyframes said {
+  from {
+    transform: translateX(-7px);
+    opacity: 0;
+  }
+}
+/* what comes next is still a surprise */
+.step-bone {
+  height: 9px;
+  border-radius: 5px;
+  background: var(--fill);
+}
+.step.now .step-bone {
+  background: linear-gradient(90deg, var(--fill) 30%, var(--press) 50%, var(--fill) 70%) 0 0 / 300% 100%;
+  animation: shimmer 1.2s linear infinite;
+}
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+/* same height the whole time, so nothing jumps when the work is done */
+.run-end {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 46px;
+  margin-top: 6px;
+  font-size: 16px;
+  line-height: 1.3;
+}
+.run-end p {
+  color: var(--dim);
+}
+.run-end .btn {
+  animation: arrive 0.6s var(--bouncy);
+}
+.run-next {
+  margin-top: 9px;
+  padding-top: 13px;
+  border-top: 1px solid var(--line);
+}
+.run-next .row {
+  gap: 7px;
+  margin: 8px 0 12px;
+}
+
+/* ---------------------------------------------------------------- phones */
+.ph .run {
+  padding: 0 22px 18px;
+}
+.ph .run-top {
+  margin-top: -4px;
+}
+.ph .run-bar {
+  margin: 9px 0 8px;
+}
+.ph .win[data-w='demo'] .tb-title {
+  font-size: 23px;
+  font-weight: 700;
+  letter-spacing: -0.018em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ph .run-next {
+  margin: 8px -22px 0;
+  padding: 12px 0 0;
+}
+.ph .run-next .small {
+  padding: 0 22px;
+}
+.ph .run-next .row {
+  flex-wrap: nowrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0 22px;
+  overflow: auto hidden;
+  scrollbar-width: none;
+}
+.ph .run-next .row::-webkit-scrollbar {
+  display: none;
+}
+/* small phones: just the task, so the button is always in view */
+@container desk (max-height: 610px) {
+  .run-next {
+    display: none;
+  }
+  .step {
+    min-height: 29px;
+  }
+}

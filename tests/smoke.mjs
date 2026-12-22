@@ -20,8 +20,11 @@ const LOOKUP = 'https://get.geojs.io/v1/ip/geo.json';
 let allowed = false;
 let asked = 0;
 
-async function open(path, width = 1440, height = 900) {
-  const page = await browser.newPage({ viewport: { width, height } });
+// A phone's browser bars take a lot of room: 402 by 705 is what is really left on an iPhone 17 Pro. Test at sizes like that.
+async function open(path, width = 1440, height = 860) {
+  const phone = width < 900;
+  const context = await browser.newContext({ viewport: { width, height }, isMobile: phone, hasTouch: phone });
+  const page = await context.newPage();
   page.setDefaultTimeout(8000);
   page.on('pageerror', (e) => check(`no errors on ${path || '/'} (${e.message})`, false));
   await page.route(LOOKUP, (r) =>
@@ -41,40 +44,55 @@ async function open(path, width = 1440, height = 900) {
   return page;
 }
 
-try {
+const win = (page, name) => page.locator(`[data-w=${name}]`);
+const dock = (page, name) => page.locator(`.dock [data-go=${name}]`);
+const settle = (page) => page.waitForTimeout(650);
+const windows = (page) => page.locator('.win:not(.out-x):not(.out-min)').evaluateAll((l) => l.map((w) => w.dataset.w).join(' '));
+const inView = (locator) =>
+  locator.evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    return r.width > 0 && r.top >= 0 && r.bottom <= window.innerHeight && (el === top || el.contains(top));
+  });
+
+async function computers() {
   const page = await open('');
-  await page.waitForTimeout(3300);
+  await page.waitForTimeout(3500);
   await page.getByLabel('Message', { exact: true }).fill("I'm Sam");
   await page.keyboard.press('Enter');
   await page.getByText('Nice to meet you, Sam.').first().waitFor();
   check('chat learns a name', true);
-
   await page.getByText('Where have you worked?').click();
-  await page.locator('[data-w=resume]').waitFor();
+  await win(page, 'resume').waitFor();
   check('asking about work opens experience', page.url().endsWith('#experience'));
 
   await page.locator('.seg button').nth(1).click();
-  await page.locator('[data-w=start]').waitFor();
+  await win(page, 'start').waitFor();
   check('switch goes to dangerOS', page.url().endsWith('/dangeros/') && (await page.title()) === 'dangerOS Studios');
   await page.waitForTimeout(700);
-  check('the monster remembers the name', (await page.getByText("you're Sam.").count()) === 1);
+  check('the monster remembers the name', (await page.getByText('you’re Sam.').count()) === 1);
+  check('the demo starts from the beginning', /Chewing|Step 1/.test(await win(page, 'demo').locator('.run-top').innerText()));
 
-  await page.locator('.offers button').first().click();
+  await page.locator('.offers .chip').first().click();
   check('a service has its own address', page.url().includes('#services/'));
   await page.keyboard.press('Escape');
-  check('escape closes a window', (await page.locator('[data-w=services]').count()) === 0);
+  await settle(page);
+  check('escape closes a window', !(await windows(page)).includes('services'));
 
-  const file = await page.locator('.file').first().boundingBox();
+  const file = await page.locator('.file').nth(1).boundingBox();
   const monster = await page.locator('.mon').boundingBox();
   await page.mouse.move(file.x + 40, file.y + 30);
   await page.mouse.down();
   await page.mouse.move(monster.x + monster.width / 2, monster.y + monster.height * 0.7, { steps: 8 });
   await page.mouse.up();
-  await page.locator('[data-w=jobs] h2', { hasText: 'weekly report' }).waitFor();
+  await win(page, 'demo').locator('h2', { hasText: 'Inbox (4,812)' }).waitFor();
   check('dragging a file feeds the monster', true);
   await page.getByText('Approve', { exact: true }).click();
-  check('work waits for approval', (await page.getByText('approved. off it goes.').count()) === 1);
+  check('work waits for approval', (await page.getByText('Approved. Off it goes.').count()) === 1);
   check('the demo is labeled as a demo', (await page.getByText('Demo with sample data').count()) === 1);
+  await page.locator('.menu button', { hasText: 'Live demo' }).click();
+  await page.waitForTimeout(200);
+  check('opening the demo again starts a new one', /Chewing|Step 1/.test(await win(page, 'demo').locator('.run-top').innerText()));
 
   await page.goBack();
   await page.waitForTimeout(1300);
@@ -85,13 +103,19 @@ try {
   await room.waitForTimeout(3500);
   await room.mouse.move(400, 85);
   await room.mouse.down();
-  await room.mouse.move(920, 195, { steps: 10 });
+  await room.mouse.move(980, 195, { steps: 10 });
   await room.mouse.up();
   await room.locator('.desk.lf:not(.duck)').waitFor();
   check('the robot moves out from under a window', true);
   await room.locator('.menu button').last().click();
   check('a menu item reacts when its window is already open', (await room.locator('[data-w=msgs].nud1').count()) === 1);
-  await room.locator('.dico').click();
+  await win(room, 'msgs').getByLabel('Minimize').click();
+  await settle(room);
+  check('minimize puts a window away', (await windows(room)) === '');
+  await dock(room, 'msgs').click();
+  await win(room, 'msgs').waitFor();
+  check('the dock brings it back', true);
+  await room.locator('.folder').click();
   await room.getByText('Lasted').waitFor();
   check('the folder opens without asking anyone', asked === 0);
   allowed = true;
@@ -100,10 +124,10 @@ try {
   check('the folder shows the IP when asked', asked === 1);
   allowed = false;
   await room.close();
+}
 
-  const chat = await open('dangeros/');
-  await chat.waitForTimeout(600);
-  await chat.locator('.menu button').nth(2).click();
+async function conversation() {
+  const chat = await open('dangeros/#messages');
   const ask = async (text) => {
     const before = await chat.locator('.msg.them:not(.dots)').count();
     await chat.getByLabel('Message', { exact: true }).fill(text);
@@ -118,30 +142,115 @@ try {
   check('the monster is honest about being written', (await ask('are you an AI?')).includes('written answers'));
   check('a repeated question gets a new answer', (await ask('is my data safe?')) !== (await ask('is my data safe?')));
   await ask('updating the CRM');
-  check('a task gets a plan that fits it', (await ask('every week')).includes('52 times'));
+  check('a task gets a plan for that kind of task', (await ask('every week')).includes('52 times'));
   await chat.close();
+}
 
+async function phones() {
+  const page = await open('', 402, 705);
+  const touch = await page.context().newCDPSession(page);
+  const swipe = async (from, to) => {
+    const at = (type, y) => touch.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: 200, y }] });
+    await at('touchStart', from);
+    for (let i = 1; i <= 8; i += 1) {
+      await at('touchMove', from + ((to - from) * i) / 8);
+      await page.waitForTimeout(20);
+    }
+    await at('touchEnd');
+    await settle(page);
+  };
+  await page.waitForTimeout(3600);
+  check('phone: a message is waiting on the home screen', (await page.locator('.badge').innerText()) === '3');
+  await page.locator('.note').tap();
+  await settle(page);
+  check('phone: tapping it opens the chat', (await windows(page)) === 'msgs' && (await page.locator('.badge').count()) === 0);
+  await page.goBack();
+  await settle(page);
+  check('phone: the back gesture closes it', (await windows(page)) === '' && new URL(page.url()).pathname === '/');
+  await dock(page, 'about').tap();
+  await settle(page);
+  await swipe(90, 140);
+  check('phone: a small pull does not close a sheet', (await windows(page)) === 'about');
+  await swipe(90, 430);
+  check('phone: pulling a sheet down closes it', (await windows(page)) === '');
+
+  await page.locator('.seg button').nth(1).tap();
+  await page.waitForTimeout(1600);
+  await dock(page, 'services').tap();
+  await settle(page);
+  const tiles = page.locator('.tile');
+  const seen = await Promise.all([0, 1, 2, 3, 4, 5].map((i) => inView(tiles.nth(i))));
+  check('phone: all six services are on the screen at once', seen.every(Boolean));
+  await tiles.nth(2).tap();
+  await settle(page);
+  check('phone: a service opens with its button in view', await inView(page.locator('.svc-ask .btn')));
+  await page.locator('.tb-back').tap();
+  await settle(page);
+  check('phone: back goes to the list first', (await windows(page)) === 'services' && (await page.locator('.svc.deep').count()) === 0);
+  await win(page, 'services').getByLabel('Close').tap();
+  await settle(page);
+
+  await page.waitForTimeout(6000); // long enough for an unseen demo to have finished
+  await dock(page, 'demo').tap();
+  await page.waitForTimeout(400);
+  check('phone: the demo starts when you open it', /Chewing|Step 1/.test(await win(page, 'demo').locator('.run-top').innerText()));
+  await page.getByText('Approve', { exact: true }).waitFor();
+  await page.waitForTimeout(500);
+  check('phone: the approve button is in view', await inView(page.getByText('Approve', { exact: true })));
+  await win(page, 'demo').getByLabel('Close').tap();
+  await settle(page);
+  await page.locator('.feed input').fill('expense receipts');
+  await page.locator('.feed .btn').tap();
+  await page.getByText('Expense receipts').waitFor();
+  check('phone: a typed task gets eaten', true);
+  await page.context().close();
+}
+
+async function sizes() {
   for (const [width, height] of [
-    [1440, 900],
-    [1280, 650],
-    [1024, 768],
-    [820, 1180],
-    [390, 844],
-    [375, 667],
+    [2560, 1300],
+    [1440, 860],
+    [1280, 640],
+    [1024, 690],
+    [820, 1106],
+    [844, 340],
+    [440, 780],
+    [402, 705],
+    [390, 664],
+    [375, 553],
+    [360, 640],
   ])
     for (const path of ['', 'dangeros/']) {
-      const p = await open(path, width, height);
-      await p.waitForTimeout(400);
-      const size = await p.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.scrollHeight]);
-      const both = await p.locator('.seg button').evaluateAll((l) =>
-        l.every((b) => {
-          const r = b.getBoundingClientRect();
-          return r.width > 0 && r.left >= 0 && r.right <= window.innerWidth;
-        }),
-      );
-      check(`/${path} fits ${width} by ${height} with the switch showing`, size[0] <= width && size[1] <= height && both);
-      await p.close();
+      const page = await open(path, width, height);
+      await page.waitForTimeout(1300);
+      const r = await page.evaluate(() => {
+        const box = (s) => document.querySelector(s).getBoundingClientRect();
+        const page_ = document.documentElement;
+        const phone = !!document.querySelector('.ph');
+        const wide = window.innerWidth > window.innerHeight;
+        return {
+          fits: page_.scrollWidth <= window.innerWidth && page_.scrollHeight <= window.innerHeight,
+          both: [...document.querySelectorAll('.seg button')].every((b) => {
+            const q = b.getBoundingClientRect();
+            return q.width > 0 && q.left >= 0 && q.right <= window.innerWidth && b.scrollWidth <= b.offsetWidth;
+          }),
+          // on a phone: the words end above the creature, and the dock's labels do not run into each other
+          clear: !phone || wide || (box('.home').bottom <= box('.mon').top + box('.mon').height * 0.06 && box('.mon').height > 90),
+          labels: !phone || [...document.querySelectorAll('.lab')].every((l) => l.offsetWidth <= l.parentNode.offsetWidth),
+        };
+      });
+      const name = `/${path} at ${width} by ${height}`;
+      check(`${name} fits, with the switch showing`, r.fits && r.both);
+      if (width < 900) check(`${name} keeps the words clear of the creature`, r.clear && r.labels);
+      await page.context().close();
     }
+}
+
+try {
+  await computers();
+  await conversation();
+  await phones();
+  await sizes();
 } catch (e) {
   check('finished without getting stuck: ' + e.message.split('\n')[0], false);
 } finally {

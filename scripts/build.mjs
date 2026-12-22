@@ -14,4 +14,4 @@ await build({
   jsxFactory: 'h',
   jsxFragment: 'Fragment',
 });
-await build({ entryPoints: ['src/styles.css'], outfile: 'assets/styles.css', minify: true, bundle: true, external: ['*.woff2'] });
+await build({ entryPoints: ['src/styles/index.css'], outfile: 'assets/styles.css', minify: true, bundle: true, external: ['*.woff2'] });
