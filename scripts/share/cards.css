@@ -68,6 +68,9 @@ body {
   bottom: -46px;
   width: 372px;
 }
+.card-me .creature svg {
+  position: relative; /* in front of its shadow */
+}
 .card-me .say {
   right: 35%;
   max-width: none;

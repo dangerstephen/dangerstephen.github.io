@@ -7,7 +7,8 @@ import { services, files, moreFiles, stepsFor, demo } from './content/dangeros.j
 import { reply, hello, helloAgain, start, freshMind } from './content/chat.js';
 import { LOOKUP } from './content/context.js';
 import { lines } from './content/characters.js';
-import { WIDTHS, PLACES, OPEN_FIRST, ROOMY, SHEETS, ADDRESSES } from './windows/index.js';
+import { ROUND, guessById, openGuesses } from './content/file.js';
+import { WIDTHS, PLACES, OPEN_FIRST, ROOMY, ADDRESSES, isSheet } from './windows/index.js';
 import { MenuBar } from './ui/MenuBar.jsx';
 import { Dock } from './ui/Dock.jsx';
 import { Home, HomeButton } from './ui/Home.jsx';
@@ -15,6 +16,7 @@ import { FileIcon, FolderIcon } from './ui/Icons.jsx';
 import { hug } from './ui/hug.js';
 import { Robot } from './characters/Robot.jsx';
 import { Monster } from './characters/Monster.jsx';
+import { aim, hold, stretch, EYES, FOLLOW, GLANCE, WOBBLE } from './characters/eyes.js';
 import { About } from './windows/About.jsx';
 import { Experience } from './windows/Experience.jsx';
 import { Projects } from './windows/Projects.jsx';
@@ -45,6 +47,27 @@ const mapValues = (o, fn) => Object.fromEntries(Object.entries(o).map(([k, v]) =
 const still = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const isTyping = () => /^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName);
 
+// The site that linked here, if the browser says so.
+const SITES = {
+  linkedin: 'LinkedIn',
+  google: 'Google',
+  bing: 'Bing',
+  duckduckgo: 'DuckDuckGo',
+  github: 'GitHub',
+  instagram: 'Instagram',
+  't.co': 'X',
+};
+const cameFrom = () => {
+  try {
+    const { host } = new URL(document.referrer);
+    if (host === window.location.host) return '';
+    const known = Object.keys(SITES).find((k) => host.includes(k));
+    return known ? SITES[known] : host.replace(/^www\./, '');
+  } catch (e) {
+    return ''; // it does not say
+  }
+};
+
 // The whole computer: who is logged in, which windows are open, the chat, and the creature.
 export class Desk extends Component {
   constructor(props) {
@@ -63,10 +86,16 @@ export class Desk extends Component {
     this.arrived = this.lastMove = Date.now();
     this.mousePixels = 0;
     this.taps = 0;
+    this.tugs = 0; // times someone pulled the eye
+    this.deleted = 0; // letters typed and taken back
+    this.left = 0; // times they went to another tab or app, and for how many seconds
+    this.away = 0;
+    this.looked = {}; // seconds spent looking at each service
     // Chats from the last 48 hours, if this visitor had any
     const kept = { me: memory.recall('me'), os: memory.recall('os') };
     const known = kept.me || kept.os || {};
     this.back = { me: !!kept.me, os: !!kept.os };
+    this.cameBack = !!(kept.me || kept.os);
     this.minds = mapValues(kept, (chat) => ({ ...freshMind(), ...(chat && chat.mind) })); // what the chat has already said
     this.coming = []; // lines on their way: { who, message, timers }
     this.waiting = []; // messages sent while the other side is typing
@@ -98,8 +127,8 @@ export class Desk extends Component {
       toss: null, // a page on its way into the mouth
       fed: 0,
       pokes: 0,
+      tugged: false, // someone is holding the eye
       opened: 0,
-      explain: false,
       blink: '',
       ask: '',
       run: null, // the task being eaten: see windows/Demo.jsx
@@ -115,6 +144,7 @@ export class Desk extends Component {
       battery: null,
       real: false, // the photo on the About page: cartoon or real
       tick: 0,
+      guess: { id: '', done: {}, limit: ROUND, reply: '' }, // what the monster thinks about you: see content/file.js
     };
   }
 
@@ -135,7 +165,7 @@ export class Desk extends Component {
         this.awake();
         const touch = e.pointerType === 'touch';
         if (touch !== this.state.touch) this.setState({ touch });
-        if (touch) this.lookAt(e.clientX, e.clientY);
+        if (touch && !this.tugging) this.lookAt(e.clientX, e.clientY);
       },
       keydown: (e) => {
         this.awake();
@@ -154,6 +184,13 @@ export class Desk extends Component {
       },
     };
     Object.entries(this.listeners).forEach(([name, fn]) => window.addEventListener(name, fn, { passive: true }));
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) return (this.hiddenAt = Date.now());
+      if (!this.hiddenAt) return;
+      this.left += 1;
+      this.away = Math.round((Date.now() - this.hiddenAt) / 1000);
+      this.lastMove = Date.now();
+    });
     document.addEventListener('touchstart', () => {}, { passive: true }); // iPhones only show pressed buttons when the page listens for touches
     const view = window.visualViewport;
     if (view) ['resize', 'scroll'].forEach((name) => view.addEventListener(name, this.keyboard));
@@ -178,6 +215,7 @@ export class Desk extends Component {
     const { say, who, logs, seen, step, name, task, typing } = this.state;
     if (before.say !== say) this.saidAt = Date.now();
     this.measure();
+    this.think();
     const learned = before.name !== name || before.task !== task;
     ['me', 'os'].forEach((id) => (learned || before.logs[id] !== logs[id] || before.step[id] !== step[id]) && this.remember(id));
     // Keep the chat scrolled to the newest message, and count it as read.
@@ -223,6 +261,11 @@ export class Desk extends Component {
     if (old.includes(who)) return this.send(who, hello[who]({}));
     if (asleep) return;
     this.makeRoom();
+    const order = this.order();
+    if (order[order.length - 1] === 'services' && (!phone || this.state.deep)) {
+      const { name } = services[this.state.service];
+      this.looked[name] = (this.looked[name] || 0) + 1;
+    }
     if ((touch || phone) && tick % 4 === 3 && !isTyping()) this.glance();
     const quietFor = Date.now() - this.lastMove;
     if (quietFor > 75000 && mood === 'calm') return this.setState({ asleep: true, mood: 'shut', say: lines.asleep[who] });
@@ -398,7 +441,7 @@ export class Desk extends Component {
     const url = ADDRESSES[name] ? '#' + ADDRESSES[name] + hash : window.location.pathname;
     if (this.phone) {
       // A sheet opened from another sheet goes on top of it. Anything else takes the place of what was there.
-      const gone = SHEETS.includes(front) ? [] : order.filter((n) => n !== name);
+      const gone = isSheet(who, front) ? [] : order.filter((n) => n !== name);
       if (front !== name) this.step({ stack: [...order.filter((n) => n !== name && !gone.includes(n)), name] }, url);
       this.shut(gone);
     } else if (ADDRESSES[name]) this.address(url);
@@ -493,7 +536,7 @@ export class Desk extends Component {
       ...w,
       width: WIDTHS[name],
       phone: this.state.phone,
-      full: this.state.phone && SHEETS.includes(name),
+      full: this.state.phone && isSheet(this.state.who, name),
       key: name === front,
       close: () => this.close(name),
       minimize: () => this.close(name, 'min'),
@@ -563,11 +606,11 @@ export class Desk extends Component {
         pokes: 0,
         draft: '',
         ask: '',
-        explain: false,
         noCursor: false,
         side: 'right',
         ducking: false,
         deep: this.phone && !!deep,
+        guess: { ...this.state.guess, id: '', reply: '' },
       });
       dress(who);
     }, 400);
@@ -725,7 +768,7 @@ export class Desk extends Component {
     this.open('msgs');
     if (step === 'any') {
       this.setStep('project');
-      this.send('me', ['What are you working on?']);
+      this.send('me', ['Hey! What are you working on?']);
     }
   };
 
@@ -735,8 +778,9 @@ export class Desk extends Component {
     this.settle();
     this.open('msgs');
     this.setStep('service');
-    this.fromVisitor(service.name === 'Downloads' ? 'Tell me when the downloads are ready.' : `Tell me about ${name}.`, '😈');
-    this.send('os', ['ooh. good choice.', 'what would you use it for?']);
+    const waiting = service.name === 'Downloads'; // they are not ready yet
+    this.fromVisitor(waiting ? 'Let me know when the downloads are ready.' : `Tell me about ${name}.`, '😈');
+    this.send('os', waiting ? ['sure! what would help you the most?'] : ['ooh, good choice.', 'what would you use it for?']);
   };
 
   // Opens the visitor's own email app with the message filled in. Nothing is sent from this page.
@@ -766,13 +810,17 @@ export class Desk extends Component {
     this.calming = this.later(() => this.setState({ mood: 'calm' }), 700);
   };
 
+  // "Wait, is it watching me?" goes straight to the honest part at the end of the file.
   explain = () => {
-    this.setState({ explain: true });
     this.open('watch');
+    this.later(() => {
+      const end = this.root.current.querySelector('[data-w=watch] .punch');
+      if (end) end.parentNode.scrollTo({ top: end.offsetTop - 12, behavior: still() ? 'auto' : 'smooth' });
+    }, 350);
   };
 
   // Eyes follow the cursor: the creature's, the little monsters', and cartoon Stephen's whole head.
-  lookAt(x, y) {
+  lookAt(x, y, spring = FOLLOW) {
     const root = this.root.current;
     const lean = `translate(${((x / window.innerWidth - 0.5) * 5).toFixed(1)}%, ${((y / window.innerHeight - 0.5) * 3).toFixed(1)}%)`;
     root.querySelectorAll('.lean').forEach((el) => {
@@ -784,7 +832,7 @@ export class Desk extends Component {
       const dy = y - r.top - r.height / 2;
       const far = Math.hypot(dx, dy) || 1;
       const pull = (Math.min(1, far / 120) * el.dataset.reach) / far;
-      el.style.transform = `translate(${(dx * pull).toFixed(1)}px, ${(dy * pull * 0.6).toFixed(1)}px)`;
+      aim(el, dx * pull, dy * pull * 0.6, spring);
     });
     const eye = this.eye.current;
     if (!eye) return;
@@ -794,12 +842,58 @@ export class Desk extends Component {
     const dy = y - r.top - r.height * 0.55;
     const far = Math.hypot(dx, dy) || 1;
     const pull = Math.min(1, far / 180) / far;
-    eye.style.transform = `translate(${(dx * pull * 34).toFixed(1)}px, ${(dy * pull * 13).toFixed(1)}px)`;
+    aim(eye, dx * pull * 34, dy * pull * 13, spring);
+  }
+
+  // Press on the creature and pull: the eye comes with you, the body leans, and it all springs back when you let go.
+  tug = (e) => {
+    if (e.button > 0 || this.busy) return;
+    this.tugging = { x: e.clientX, y: e.clientY, far: 0 };
+  };
+
+  tugTo(e) {
+    const t = this.tugging;
+    const { who, side, tugged } = this.state;
+    t.far = Math.max(t.far, Math.hypot(e.clientX - t.x, e.clientY - t.y));
+    if (t.far < 5) return; // still just a poke
+    const box = this.creature.current.getBoundingClientRect();
+    const unit = 300 / box.width; // from pixels to the drawing
+    const { home, limit } = EYES[who];
+    const across = ((e.clientX - box.left) * unit - 150) * (side === 'left' ? -1 : 1) + 150 - home[0];
+    const down = (e.clientY - box.top) * unit - home[1];
+    hold(this.eye.current, stretch(across, limit[0]), stretch(down, limit[1]));
+    const body = this.creature.current.parentNode;
+    body.style.setProperty('--lean', stretch(across, 160).toFixed(1));
+    body.style.setProperty('--sink', stretch(down, 160).toFixed(1));
+    if (tugged) return;
+    clearTimeout(this.calming);
+    this.tugs += 1;
+    this.setState({ tugged: true, mood: 'calm', say: this.nextLine('tug' + who, lines.tugs[who]) });
+  }
+
+  // Returns true if it was a pull and not a poke.
+  letGo() {
+    const t = this.tugging;
+    this.tugging = null;
+    if (!t || t.far < 5) return false;
+    aim(this.eye.current, 0, 0, WOBBLE);
+    const { who } = this.state;
+    this.setState({ tugged: false, say: this.nextLine('freed' + who, lines.freed[who]) });
+    return true;
+  }
+
+  // The click that follows a drag should do nothing.
+  skipClick() {
+    this.justDragged = true;
+    this.later(() => {
+      this.justDragged = false;
+    }, 60);
   }
 
   // Phones have no cursor to follow, so now and then they look around on their own.
   glance() {
-    this.lookAt(window.innerWidth * (0.05 + Math.random() * 0.9), window.innerHeight * (0.1 + Math.random() * 0.8));
+    if (this.tugging) return;
+    this.lookAt(window.innerWidth * (0.05 + Math.random() * 0.9), window.innerHeight * (0.1 + Math.random() * 0.8), GLANCE);
   }
 
   // ---------------------------------------------------------------- feeding
@@ -888,8 +982,10 @@ export class Desk extends Component {
     const now = new Date();
     const seconds = Math.floor((Date.now() - this.arrived) / 1000);
     const kept = Math.max(memory.until(s.logs.me), memory.until(s.logs.os)); // when the last chat is forgotten
+    const longest = Object.entries(this.looked).sort((a, b) => b[1] - a[1])[0];
     return {
       time: Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0'),
+      seconds,
       clock: clock(),
       name: s.name,
       task: s.task,
@@ -902,8 +998,50 @@ export class Desk extends Component {
       late: now.getHours() >= 18 || now.getHours() < 6,
       weekend: now.getDay() === 0 || now.getDay() === 6,
       until: kept && soon(kept),
+      hour: now.getHours(),
+      today: now.toLocaleDateString('en-US', { weekday: 'long' }),
+      often: this.minds.os.often,
+      folder: s.secrets,
+      tugs: this.tugs,
+      deleted: this.deleted,
+      left: this.left,
+      away: this.away,
+      looked: longest && { name: longest[0], seconds: longest[1] },
+      from: cameFrom(),
+      back: this.cameBack,
     };
   }
+
+  // Typing, in either box. Counts what gets deleted, but never keeps it.
+  type = (box, text) => {
+    this.deleted += Math.max(0, this.state[box].length - text.length);
+    this.setState({ [box]: text });
+  };
+
+  // ---------------------------------------------------------------- the monster's guesses: see content/file.js
+  // Picks a guess when there is none. It stays until it is answered, even if better ones come along.
+  think() {
+    const { who, windows, guess } = this.state;
+    if (who !== 'os' || !windows.watch.open || guess.id || guess.over) return;
+    const asked = Object.keys(guess.done).length;
+    const open = asked < guess.limit ? openGuesses(this.stats(), guess.done) : [];
+    this.setState({ guess: { ...guess, id: open[0] || '', of: Math.min(guess.limit, asked + open.length), over: !open.length } });
+  }
+
+  answerGuess = (yes) => {
+    const { guess } = this.state;
+    if (!guess.id || guess.reply) return;
+    const reply = guessById(guess.id)[yes ? 'yes' : 'no'];
+    this.setState({ guess: { ...guess, reply, right: yes, done: { ...guess.done, [guess.id]: yes } }, mood: yes ? 'hungry' : 'ouch' });
+    if (!this.phone) this.setState({ say: reply });
+    clearTimeout(this.calming);
+    this.calming = this.later(() => this.setState({ mood: 'calm' }), 900);
+    this.later(() => this.setState((s) => ({ guess: { ...s.guess, id: '', reply: '' } })), 1900);
+  };
+
+  canGuess = () => openGuesses(this.stats(), this.state.guess.done).length > 0;
+
+  guessMore = () => this.setState((s) => ({ guess: { ...s.guess, over: false, limit: s.guess.limit + ROUND } }));
 
   forget = () => {
     const { who } = this.state;
@@ -911,14 +1049,16 @@ export class Desk extends Component {
     this.taps = 0;
     this.heldOut = 0;
     this.arrived = Date.now();
+    Object.assign(this, { tugs: 0, deleted: 0, left: 0, away: 0, looked: {}, cameBack: false });
     this.wipe('me');
     this.wipe('os');
     this.setState({
       pokes: 0,
       opened: 0,
       fed: 0,
-      secrets: 1,
+      secrets: who === 'me' ? 1 : 0, // the folder may be open right now
       net: null,
+      guess: { id: '', done: {}, limit: ROUND, reply: '' },
       mood: 'shut',
       say: lines.forgot,
     });
@@ -1000,6 +1140,7 @@ export class Desk extends Component {
       if (this.lastPoint) this.mousePixels += Math.hypot(e.clientX - this.lastPoint[0], e.clientY - this.lastPoint[1]) / scale;
       this.lastPoint = [e.clientX, e.clientY];
     }
+    if (this.tugging) return this.tugTo(e);
     this.lookAt(e.clientX, e.clientY);
     const d = this.drag;
     if (!d) return;
@@ -1038,6 +1179,7 @@ export class Desk extends Component {
   onUp(e) {
     const d = this.drag;
     this.drag = null;
+    if (this.letGo()) return this.skipClick();
     if (!d) return;
     if (d.window && this.phone) {
       if (!d.far) return;
@@ -1048,10 +1190,7 @@ export class Desk extends Component {
     }
     if (d.window) return d.at && this.changeWindow(d.window, () => d.at);
     if (!d.moved) return;
-    this.justDragged = true; // so the click that follows does nothing
-    this.later(() => {
-      this.justDragged = false;
-    }, 60);
+    this.skipClick();
     if (this.overMonster(e)) this.eatFile(d.file);
     else this.setState({ mood: 'calm', say: lines.drag.dropped });
   }
@@ -1103,7 +1242,7 @@ export class Desk extends Component {
       s.small && 'mid',
       s.touch && 'touch',
       s.typed && 'kb',
-      s.phone && front && !SHEETS.includes(front) && 'busy', // a card is open
+      s.phone && front && !isSheet(s.who, front) && 'busy', // a card is open
       s.boot && 'boot',
       s.noCursor && 'nocur',
       s.side === 'left' && 'lf',
@@ -1122,8 +1261,14 @@ export class Desk extends Component {
           </button>
         )}
         <Dock who={s.who} desk={this} state={s} />
-        <div class={'creature ' + s.mood}>
-          <button ref={this.creature} class="mon" aria-label={me ? 'Poke the robot' : 'Poke the monster'} onClick={this.poke}>
+        <div class={'creature ' + s.mood + (s.tugged ? ' tugged' : '')}>
+          <button
+            ref={this.creature}
+            class="mon"
+            aria-label={me ? 'Poke the robot' : 'Poke the monster'}
+            onPointerDown={this.tug}
+            onClick={this.poke}
+          >
             <svg aria-hidden="true" width="100%" viewBox="0 0 300 380">
               <defs>
                 <linearGradient id="gm" gradientUnits="userSpaceOnUse" x1="0" y1="120" x2="0" y2="420">

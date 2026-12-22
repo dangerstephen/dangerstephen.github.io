@@ -135,6 +135,10 @@ body {
   background: #b4d2ff;
   -webkit-text-size-adjust: 100%;
 }
+/* The desk is drawn at one size and scaled to fit, so it can be taller than the window. Hidden parts must not scroll into view. */
+body {
+  overflow: clip;
+}
 html.os,
 html.os body {
   background: #150d22;

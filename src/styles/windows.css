@@ -348,32 +348,165 @@
   padding: 3.5px 0;
   line-height: 1.35;
 }
-/* short enough to stay off the monster's words, even when it knows everything */
-.desk:not(.ph) [data-w='watch'] .page {
-  gap: 13px;
-  padding-top: 2px;
-  padding-bottom: 15px;
-}
-.facts-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-.facts-top .btn {
-  position: relative;
-  min-height: 32px;
-  padding: 0 14px;
-  font-size: 14.5px;
-}
-/* bigger to tap than it looks */
-.facts-top .btn:after {
-  content: '';
-  position: absolute;
-  inset: -6px;
-}
 .facts li + li {
   border-top: 1px solid var(--line);
+}
+
+/* ---------------------------------------------------------------- dangerOS: "What it knows" */
+/* a small button in the title bar */
+.tb-act {
+  position: absolute;
+  right: 10px;
+  top: 8px;
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 99px;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0.8;
+}
+@media (hover: hover) {
+  .tb-act:hover {
+    background: var(--fill);
+    opacity: 1;
+  }
+}
+.guess ~ div:not(.punch) {
+  padding: 0 4px;
+}
+.guess {
+  --hot: #f4365c;
+  position: relative;
+  min-height: 186px;
+  box-sizing: border-box;
+  padding: 15px 18px 17px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 20px;
+  background:
+    radial-gradient(95% 120% at 88% 118%, color-mix(in srgb, var(--hot) 62%, transparent) 0, transparent 100%),
+    linear-gradient(rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.06));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.09);
+}
+.guess > .small {
+  color: rgba(247, 245, 250, 0.66);
+}
+.guess-text {
+  flex: 1;
+  margin-top: 5px;
+  animation: guess-in 0.45s var(--snappy);
+}
+@keyframes guess-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+.guess h2 {
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.22;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+.guess-text p {
+  margin-top: 6px;
+  color: rgba(247, 245, 250, 0.74);
+  font-size: 14.5px;
+  line-height: 1.35;
+}
+.guess .row {
+  position: relative;
+  z-index: 1;
+}
+.guess > .row {
+  margin-top: 12px;
+}
+.guess .btn {
+  min-height: 36px;
+  min-width: 76px;
+}
+.guess .btn:not(.main) {
+  background: rgba(255, 255, 255, 0.14);
+}
+.guess [inert] {
+  opacity: 0.35;
+  transition: opacity 0.2s;
+}
+.guess .beast {
+  position: absolute;
+  right: 12px;
+  bottom: 0;
+  width: 142px;
+  transform-origin: 50% 100%;
+}
+.guess.hit .beast {
+  animation: hop 0.55s var(--smooth);
+}
+@keyframes hop {
+  35% {
+    transform: translateY(-14px) scale(1.04, 0.98);
+  }
+  70% {
+    transform: scale(1.03, 0.96);
+  }
+}
+.guess.miss .beast {
+  animation: huff 0.42s;
+}
+@keyframes huff {
+  20%,
+  60% {
+    transform: rotate(-4deg);
+  }
+  40%,
+  80% {
+    transform: rotate(4deg);
+  }
+}
+[data-w='watch'] .t3 + .dossier {
+  margin-top: 7px;
+}
+/* it opens as a small window next to the monster, with the rest of the file below */
+.desk:not(.ph) .os-file .page {
+  gap: 20px;
+  padding: 2px 14px 18px;
+  -webkit-mask-image: linear-gradient(0deg, transparent 0, #000 30px);
+  mask-image: linear-gradient(0deg, transparent 0, #000 30px);
+}
+.desk:not(.ph) .os-file .dossier div {
+  grid-template-columns: 98px 1fr;
+}
+.desk:not(.ph) .os-file .dossier dd span {
+  display: block;
+}
+.page .punch {
+  padding: 18px 4px 0;
+}
+.punch .row {
+  align-self: stretch;
+}
+.os-file.max .page {
+  align-items: center;
+}
+.os-file.max .page > * {
+  width: 100%;
+  max-width: 620px;
+}
+.look-up {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px 10px;
+  margin-top: 7px;
+}
+.dossier .look-up span {
+  font-size: 13px;
+}
+.look-up .chip {
+  min-height: 32px;
 }
 
 /* ---------------------------------------------------------------- the "Do not open" folder */
@@ -573,9 +706,45 @@
 .ph .facts li {
   padding: 6.5px 0;
 }
-.ph .facts-top .btn {
-  min-height: 37px;
-  font-size: 15px;
+.ph .tb-act {
+  left: 12px;
+  right: auto;
+  top: 18px;
+  height: 30px;
+  padding: 0 6px;
+  color: #ff8ea3;
+  font-size: 16px;
+  font-weight: 500;
+  opacity: 1;
+}
+.ph .tb-act:after {
+  content: '';
+  position: absolute;
+  inset: -8px;
+}
+.ph .guess {
+  min-height: 244px;
+  margin: 0 -6px;
+  padding: 18px 20px 20px;
+  border-radius: 26px;
+}
+.ph .guess h2 {
+  font-size: 27px;
+  line-height: 1.16;
+}
+.ph .guess-text p {
+  max-width: 250px;
+  font-size: 16px;
+}
+.ph .guess .btn {
+  min-height: 44px;
+  min-width: 82px;
+}
+.ph .guess ~ div:not(.punch) {
+  padding: 0;
+}
+.ph .page .punch {
+  padding: 20px 0 0;
 }
 .ph .dossier div {
   grid-template-columns: 112px 1fr;

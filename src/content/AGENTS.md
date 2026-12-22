@@ -9,7 +9,23 @@ Everything people read on the site is in this folder. This repo is public, so on
 | `chat.js` | What both sides of the chat say, by topic |
 | `tasks.js` | What the monster knows about common boring tasks |
 | `context.js` | The "Do not open" folder |
-| `characters.js` | Robot and monster lines, what they say as windows open and move, and the "what it knows" list |
+| `file.js` | "What it knows" on dangerOS: the guesses, and everything it has on the visitor |
+| `characters.js` | Robot and monster lines, and what they say as windows open and move |
+
+## Say it out loud first
+
+Stephen read the site once and said some of it "just sounds odd." It was all chopped into pieces, like "this is all of it. live." Before you keep a line, say it out loud. If you would not say it to someone at a party, rewrite it.
+
+- Whole sentences, with contractions. "I don't have a good answer for that one," not "No good answer yet."
+- One joke at most, and the line still has to make sense to someone who misses it.
+- No slogans, no "not this, but that," no three short sentences in a row.
+- Chat answers sound like texts from a person: one or two short bubbles, then a link or a question.
+
+| Odd | Better |
+|---|---|
+| this is all of it. live. | here's everything i know about you. |
+| Six ways to feed it. Tap one. | Pick one to see how it works. |
+| Bring one task. Leave without it. | Bring a task you dread, and leave with something that does it for you. |
 
 ## Three voices
 
@@ -28,7 +44,7 @@ Everything people read on the site is in this folder. This repo is public, so on
 - In his own words he is a VP of Product at Entrata **and the founder of dangerOS Studios**.
 - He joined Entrata in December 2021. Do not write "nearly a decade."
 - Do not make him sound like an AI influencer. AI is the latest chapter of a career in engineering, support, product and operations.
-- Never sell headcount growth. Show results that got better without adding people: automation, better processes, happier customers.
+- Never hint that he is looking for a job. Never sell headcount growth. Show results that got better without adding people: automation, better processes, happier customers.
 - Stephen's own words for himself: product and operational leader, systems thinking, technical depth, operational excellence, range. AI is "part of the operating system underneath the work, not a feature on top."
 - Words a busy person understands the first time. No "leverage," "seamless," "unlock," or "transform your workflow."
 - "Your own LLM" means setting up a private model that knows someone's files. Never claim we train one from scratch.

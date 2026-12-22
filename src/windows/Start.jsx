@@ -38,7 +38,7 @@ export const Start = ({ w, desk, state }) => (
         </div>
       </div>
       <button class="more" onClick={desk.explain}>
-        Wait, it watches me?
+        Wait, is it watching me?
       </button>
     </Page>
   </Window>

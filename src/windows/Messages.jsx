@@ -144,7 +144,7 @@ export const Messages = ({ w, desk, state }) => {
                 </span>
               }
               name="Your busywork"
-              last="was eaten."
+              last="got eaten."
             />
           </div>
         </div>
@@ -153,12 +153,12 @@ export const Messages = ({ w, desk, state }) => {
         <div class="talk-top" onPointerDown={w.grab} onDblClick={w.phone ? undefined : w.zoomed}>
           {me ? <Avatar size={w.phone ? 48 : 56} busy={busy} alt="Cartoon of Stephen" /> : <MonsterFace size={w.phone ? 48 : 56} />}
           <h1>{me ? stephen.name : 'the monster'}</h1>
-          <p class="small">{me ? stephen.role : 'always watching. in a nice way.'}</p>
+          <p class="small">{me ? stephen.role : 'always watching, but in a nice way'}</p>
           {lastMine >= 0 && <StartOver key={who} go={desk.startOver} />}
           <CloseButton w={w} />
         </div>
         <div ref={desk.scroll} class={wiping ? 'log wiping' : 'log'} role="log">
-          <p class="log-keep">This chat stays on your device for 48 hours</p>
+          <p class="log-keep">This chat is saved on your device for 48 hours</p>
           {!log.length && <Stamp at={state.began} />}
           {log.map((m, i) => (
             <Message
@@ -206,7 +206,7 @@ export const Messages = ({ w, desk, state }) => {
             enterkeyhint="send"
             placeholder={step === 'name' ? 'Your name' : 'Message'}
             value={state.draft}
-            onInput={(e) => desk.setState({ draft: e.target.value })}
+            onInput={(e) => desk.type('draft', e.target.value)}
           />
           <button class={ready ? '' : 'empty'} aria-label="Send" type="submit" onMouseDown={keepFocus}>
             <Sign name="up" size={18} width={2.6} />

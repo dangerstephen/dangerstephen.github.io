@@ -43,7 +43,7 @@ export const Demo = ({ w, desk, state }) => {
           })}
         </ul>
         <div class="run-end">
-          <p>{!done ? 'Then it waits for your OK.' : run.ok ? 'Approved. Off it goes.' : 'Nothing leaves until you say so.'}</p>
+          <p>{!done ? 'It waits for your OK at the end.' : run.ok ? 'Approved. Off it goes.' : 'You get the final say.'}</p>
           {done && !run.ok && (
             <button class="btn go" onClick={desk.approve}>
               Approve
@@ -51,7 +51,7 @@ export const Demo = ({ w, desk, state }) => {
           )}
         </div>
         <div class="run-next">
-          {!state.phone && <p class="small">Feed it something else</p>}
+          {!state.phone && <p class="small">Try another one</p>}
           <div class="row">
             {demo.tasks.map((task) => (
               <button class="chip" onClick={(e) => desk.feed(task, e.currentTarget)}>
