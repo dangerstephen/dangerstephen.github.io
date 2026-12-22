@@ -374,7 +374,8 @@ export class Desk extends Component {
 
   // Opens a window, or brings it forward. It always reacts, even if it was open already, so a click never feels lost.
   // hash: the rest of its web address. from: the dock icon it grows out of. task: what the demo should eat.
-  open = (name, { hash = '', from, task } = {}) => {
+  // beside: opened from the chat, so it should not cover the chat.
+  open = (name, { hash = '', from, task, beside } = {}) => {
     const { who, windows, secrets } = this.state;
     const w = windows[name];
     if (!w) return;
@@ -402,6 +403,7 @@ export class Desk extends Component {
     const z = this.topZ;
     const zoom = !!from && !already && !this.phone;
     const way = zoom ? this.wayTo(name) : {};
+    if (beside && !already) Object.assign(way, this.nextToChat(name));
     this.setState((s) => {
       const old = s.windows[name];
       return {
@@ -422,6 +424,13 @@ export class Desk extends Component {
     }, 30);
     this.later(() => this.makeRoom(), 500);
   };
+
+  // The place right of the chat, if there is room for this window there.
+  nextToChat(name) {
+    const chat = this.state.windows.msgs;
+    const x = chat.x + WIDTHS.msgs + 22;
+    return x + WIDTHS[name] <= this.width - 16 ? { x, y: chat.y } : {};
+  }
 
   // how: 'x' fades it, 'min' shrinks it into the dock.
   close(name, how = 'x') {
@@ -627,7 +636,7 @@ export class Desk extends Component {
     if (r.task) this.setState({ task: r.task });
     if (r.step) this.setStep(r.step);
     this.send(who, r.lines, () => {
-      if (r.open && !this.phone) this.open(r.open);
+      if (r.open && !this.phone) this.open(r.open, { beside: true });
       if (r.eat) this.bite(r.eat);
     });
   }

@@ -55,6 +55,34 @@ const inView = (locator) =>
     return r.width > 0 && r.top >= 0 && r.bottom <= window.innerHeight && (el === top || el.contains(top));
   });
 
+// Buttons a finger would miss: anything you can press that is under 44 pixels either way.
+const small = (page) =>
+  page.evaluate(() => {
+    const out = [];
+    document.querySelectorAll('button, a, input').forEach((el) => {
+      const r = el.getBoundingClientRect();
+      const x = r.left + r.width / 2;
+      const y = r.top + r.height / 2;
+      const hit = (dx, dy) => {
+        const top = document.elementFromPoint(x + dx, y + dy);
+        return top && (top === el || el.contains(top));
+      };
+      if (!r.width || !hit(0, 0)) return;
+      let tall = 1;
+      let wide = 1;
+      for (let i = 1; i < 24 && hit(0, -i); i += 1) tall += 1;
+      for (let i = 1; i < 24 && hit(0, i); i += 1) tall += 1;
+      for (let i = 1; i < 24 && hit(-i, 0); i += 1) wide += 1;
+      for (let i = 1; i < 24 && hit(i, 0); i += 1) wide += 1;
+      if (tall < 43 || wide < 43) out.push(`${el.getAttribute('aria-label') || el.innerText} ${wide}x${tall}`);
+    });
+    return out.join(', ');
+  });
+const fingers = async (page, where) => {
+  const list = await small(page);
+  check(`phone: ${where} is easy to hit with a finger${list && ` (${list})`}`, !list);
+};
+
 async function computers() {
   const page = await open('');
   await page.waitForTimeout(3500);
@@ -164,6 +192,7 @@ async function phones() {
   await page.locator('.note').tap();
   await settle(page);
   check('phone: tapping it opens the chat', (await windows(page)) === 'msgs' && (await page.locator('.badge').count()) === 0);
+  await fingers(page, 'the chat');
   await page.goBack();
   await settle(page);
   check('phone: the back gesture closes it', (await windows(page)) === '' && new URL(page.url()).pathname === '/');
@@ -181,6 +210,7 @@ async function phones() {
   const tiles = page.locator('.tile');
   const seen = await Promise.all([0, 1, 2, 3, 4, 5].map((i) => inView(tiles.nth(i))));
   check('phone: all six services are on the screen at once', seen.every(Boolean));
+  await fingers(page, 'the services list');
   await tiles.nth(2).tap();
   await settle(page);
   check('phone: a service opens with its button in view', await inView(page.locator('.svc-ask .btn')));
@@ -197,6 +227,7 @@ async function phones() {
   await page.getByText('Approve', { exact: true }).waitFor();
   await page.waitForTimeout(500);
   check('phone: the approve button is in view', await inView(page.getByText('Approve', { exact: true })));
+  await fingers(page, 'the demo');
   await win(page, 'demo').getByLabel('Close').tap();
   await settle(page);
   await page.locator('.feed input').fill('expense receipts');
@@ -204,6 +235,14 @@ async function phones() {
   await page.getByText('Expense receipts').waitFor();
   check('phone: a typed task gets eaten', true);
   await page.context().close();
+
+  const resume = await open('resume/', 402, 705);
+  const text = await resume.evaluate(() => ({
+    fits: document.documentElement.scrollWidth <= window.innerWidth,
+    size: parseFloat(getComputedStyle(document.querySelector('.job p')).fontSize),
+  }));
+  check('phone: the resume is readable', text.fits && text.size >= 16);
+  await resume.context().close();
 }
 
 async function sizes() {

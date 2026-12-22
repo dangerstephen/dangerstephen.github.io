@@ -73,7 +73,7 @@ export const watching = {
   me: { title: 'What I noticed', bold: 'You found it.', text: 'This never leaves the page. I just like company.' },
   os: {
     title: 'What it knows',
-    intro: 'i pay attention while you are here. this list is all of it, and it updates as you move.',
+    intro: 'this is all of it. it updates as you move.',
     bold: 'Creepy? A little.',
     text: 'Good help pays attention, so you only explain things once. You see everything it knows, and it forgets when you say so.',
   },

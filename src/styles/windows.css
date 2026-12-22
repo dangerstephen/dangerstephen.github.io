@@ -344,9 +344,8 @@
   margin: -4px 0;
 }
 .facts li {
-  padding: 8px 0;
+  padding: 5.5px 0;
   line-height: 1.35;
-  font-variant-numeric: tabular-nums;
 }
 .facts li + li {
   border-top: 1px solid var(--line);
@@ -542,6 +541,9 @@
 }
 .ph .about-top {
   padding-top: 26px;
+}
+.ph .facts li {
+  padding: 8px 0;
 }
 .ph .dossier div {
   grid-template-columns: 112px 1fr;

@@ -185,8 +185,8 @@
 .ph .run-next .row {
   flex-wrap: nowrap;
   gap: 8px;
-  margin: 0;
-  padding: 0 22px;
+  margin: -5px 0;
+  padding: 5px 22px; /* room for the finger, see .ph .chip */
   overflow: auto hidden;
   scrollbar-width: none;
 }

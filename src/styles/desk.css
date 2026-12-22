@@ -173,6 +173,7 @@
   position: relative;
   width: calc(58px * var(--m, 1));
   flex: none;
+  border-radius: 15px;
 }
 .dock:not(.live),
 .dock:not(.live) .ic {
@@ -353,16 +354,24 @@
   aspect-ratio: 300 / 380;
   transition: transform 0.6s var(--bouncy);
 }
+/* A painted shadow. A real one would be worked out again on every frame, because the creature breathes. */
+.creature:before {
+  content: '';
+  position: absolute;
+  inset: 26% -13% -30% -11%;
+  background: radial-gradient(closest-side, rgba(30, 60, 170, 0.34) 55%, rgba(30, 60, 170, 0) 100%);
+}
+.os .creature:before {
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.5) 55%, rgba(0, 0, 0, 0) 100%);
+}
 .mon {
+  position: relative;
   display: block;
   width: 100%;
-  filter: drop-shadow(0 16px 30px rgba(20, 25, 80, 0.26));
-}
-.os .mon {
-  filter: drop-shadow(0 16px 34px rgba(0, 0, 0, 0.4));
 }
 .mon svg {
   overflow: visible;
+  will-change: transform;
   transform-origin: 50% 100%;
   animation: breathe 3.8s ease-in-out infinite;
 }
@@ -662,6 +671,11 @@
 }
 .ph.os .seg {
   background: rgba(255, 255, 255, 0.13);
+}
+.ph .seg button:after {
+  content: '';
+  position: absolute;
+  inset: -6px 0;
 }
 .ph .seg button {
   min-height: 38px;

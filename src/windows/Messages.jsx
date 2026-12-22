@@ -30,7 +30,10 @@ const lastText = (log, fallback) => (log.filter((m) => m.t).slice(-1)[0] || { t:
 const PICTURES = { about: 'about', resume: 'work', projects: 'projects', services: 'services', demo: 'demo', watch: 'eye' };
 
 const Card = ({ m, desk, who }) => (
-  <button class="card gap" onClick={() => (m.email ? desk.email(m.email) : m.studio ? desk.flip() : desk.open(m.open, { task: m.task }))}>
+  <button
+    class="card gap"
+    onClick={() => (m.email ? desk.email(m.email) : m.studio ? desk.flip() : desk.open(m.open, { task: m.task, beside: true }))}
+  >
     {m.studio && (
       <span class="card-art">
         <MonsterMark size={66} />

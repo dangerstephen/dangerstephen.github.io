@@ -402,6 +402,16 @@
 .ph.kb .talk-top h1 {
   margin: 0;
 }
+.ph .compose input {
+  height: 44px;
+  border-radius: 22px;
+}
 .ph .compose button {
-  right: 19px;
+  right: 20px;
+  top: 6px;
+}
+.ph .compose button:after {
+  content: '';
+  position: absolute;
+  inset: -7px;
 }

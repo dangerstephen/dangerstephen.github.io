@@ -363,6 +363,15 @@ html.os body {
 .ph .t1 {
   font-size: 34px;
 }
+/* easier to hit than it looks */
+.ph .chip {
+  position: relative;
+}
+.ph .chip:after {
+  content: '';
+  position: absolute;
+  inset: -5px 0;
+}
 
 /* The page before the app starts, for search engines and visitors without JavaScript. */
 .fallback {

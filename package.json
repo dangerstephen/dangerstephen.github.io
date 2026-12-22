@@ -5,9 +5,10 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "resume": "node scripts/resume-pdf.mjs",
+    "share": "node scripts/share.mjs",
     "start": "node scripts/serve.mjs",
     "test": "node tests/smoke.mjs",
-    "format": "prettier --write \"src/**/*.{js,jsx,css}\" \"scripts/*.mjs\" \"tests/*.mjs\""
+    "format": "prettier --write \"src/**/*.{js,jsx,css}\" \"scripts/**/*.{mjs,jsx,css}\" \"tests/*.mjs\""
   },
   "prettier": {
     "printWidth": 140,
