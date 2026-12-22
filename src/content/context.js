@@ -1,5 +1,5 @@
 // The "Do not open" folder: everything a browser gives away without being asked.
-// Every line must be true for the visitor reading it. Nothing here is saved.
+// Every line must be true for the visitor reading it. Nothing in the list is saved.
 import { count } from './characters.js';
 
 export const LOOKUP = 'https://get.geojs.io/v1/ip/geo.json';
@@ -16,7 +16,7 @@ export const secret = {
     'It knows your battery, not your business. Want AI that really knows you? Your files, your work, the way you like things done. And it asks first.',
   button: 'Meet dangerOS Studios',
   forget: 'Forget all of this',
-  promise: 'None of this is saved. Close the page and I know nothing.',
+  promise: 'This list is never saved. Our chat is, on your device, for 48 hours.',
 };
 
 function browser(ua) {

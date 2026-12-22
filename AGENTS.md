@@ -22,6 +22,8 @@ Stephen Dangerfield's personal site and the dangerOS Studios site. They are one 
 | `src/characters/` | Robot, monster, the small monsters (`Beasts.jsx`), cartoon Stephen, and the two small logos |
 | `src/ui/` | Menu bar with the switch, dock, all icons, the phone home screen (`Home.jsx`) |
 | `src/desk.jsx` | The computer itself: windows, chat, dragging, switching. Changes here affect everything |
+| `src/memory.js` | Remembers chats for 48 hours, in the visitor's own browser |
+| `src/time.js` | How long typing takes, and times the way people say them |
 | `src/site.js` | Web addresses, tab title and icon |
 | `src/styles/` | All styles, one file per area. `base.css` holds colors, type, buttons and motion. In each file, phones come last, under `.ph` |
 | `assets/` | Built `app.js` and `styles.css`, plus fonts, photo, icons, share images |
@@ -51,13 +53,16 @@ The bar: an Apple designer opens it, and sends it to their team. Small things de
 - **Everything you can tap looks like it,** answers right away (`:active` styles), and is at least 44 pixels to the finger.
 - **Nothing covers the creature or its words** without a reason. On phones its size comes from the room that is left (`measure` in `src/desk.jsx`). On computers, windows open clear of the right side.
 - **A demo always starts at the first step while someone is watching.** Never let anyone arrive at a finished one.
+- **The chat types like a person.** A moment to read, then dots for one to three seconds, random for each message (`typingTime` in `src/time.js`). Never an instant answer.
+- **The chat never writes first.** After its hello it only answers. No nudges when someone goes quiet. The robot and the monster may speak up in their own bubble.
 - **Motion** uses the springs in `base.css`: `--smooth`, `--snappy`, `--bouncy`, and `--slide` for sheets. Things leave as well as arrive: see `shut` in `src/desk.jsx`.
 - **Shadows and blurs never sit on something that is always moving.** They get redrawn every frame and warm up phones.
 - Plain quotes in the content files are fine. `src/ui/quotes.js` makes them curly.
 
 ## Rules that must hold
 
-- **No tracking, cookies, storage or outside requests.** Two exceptions. The "Do not open" folder looks up the visitor's IP and city at GeoJS, only after they press the button that says so. Never make it automatic. And the resume saves drafts in the browser, only in `#edit` mode, which visitors never open. The "what it knows" window promises this. `npm test` fails on any outside request. If this ever has to change, change the promise first.
+- **No tracking, cookies or outside requests, and nothing is stored but the chats.** Each chat stays in the visitor's own browser until 48 hours after their last message (`src/memory.js`). Nothing is kept before they write, nothing is ever sent, and "Start over" (one chat) and "Forget me" (everything) wipe it right away. The site promises this at the top of the chat, in "what it knows", in the "Do not open" folder, and in the chat's own answers (`src/content/`). If it ever has to change, change those promises first.
+- **Two more exceptions, both on purpose.** The "Do not open" folder looks up the visitor's IP and city at GeoJS, only after they press the button that says so. Never make it automatic. And the resume saves drafts in the browser, only in `#edit` mode, which visitors never open. `npm test` fails on any other outside request.
 - **The chat never pretends to be AI.** It is written answers that rotate. Asked directly, it says so. Keep that, even as it gets smarter.
 - **Pretend work is labeled.** "Demo with sample data" stays until the demo is real.
 - **Nothing pretends to be sent.** Messages open the visitor's email app. If a real form is added, say what happens to the message.
@@ -93,7 +98,7 @@ The bar: an Apple designer opens it, and sends it to their team. Small things de
 **Give dangerOS its own domain** (planned): GitHub Pages allows one custom domain per repo, so dangerOS needs its own repo or host.
 1. Put a copy of this site there, with `dangeros/index.html` as its front page and its asset paths fixed.
 2. In `src/site.js`, make `URLS.os` the new address, and make `whoFromUrl` check the domain name as well as the path.
-3. Moving between two domains loads a new page, so `flip` in `src/desk.jsx` must go there instead of using `pushState`. The visitor's name will not carry over. Do not pass it in the address without asking Stephen.
+3. Moving between two domains loads a new page, so `flip` in `src/desk.jsx` must go there instead of using `pushState`. The visitor's name and chats will not carry over, because browsers keep them per domain. Do not pass them in the address without asking Stephen.
 4. Make `/dangeros/` here forward to the new domain, so old links keep working.
 5. Update the page addresses in both `index.html` files and in `sitemap.xml`.
 

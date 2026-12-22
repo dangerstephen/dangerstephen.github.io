@@ -3,7 +3,8 @@ export const EMAIL = 'me@stephendangerfield.com';
 
 export const stephen = {
   name: 'Stephen Dangerfield',
-  role: 'VP of Product at Entrata',
+  // Shown at the top of the chat. No company name up there: Entrata belongs in his own words and his job history.
+  role: 'VP of Product',
   // The robot is his sidekick, not him. Never call Stephen a robot.
   phoneLine: 'VP of Product in Salt Lake City.',
 };
@@ -11,7 +12,7 @@ export const stephen = {
 export const about = {
   title: "Hi, I'm Stephen.",
   intro: [
-    "I'm a product and operational leader. I've written the code, run the support team, and owned the roadmap. Today I'm a VP of Product at Entrata, where I help lead its AI-native transformation.",
+    "I'm a product and operational leader. I've written the code, run the support team, and owned the roadmap. Today I'm a VP of Product at Entrata, where I help lead its AI-native transformation, and the founder of dangerOS Studios.",
     'That path gave me one strong opinion. The best product leaders understand the technology, the product, and how the work actually gets done. Plenty have one or two. I care about all three.',
     'I see AI as the operating system underneath the work, not a feature on top. The goal is teams that move faster, decide better, and scale without everyone having to become an expert first.',
   ],

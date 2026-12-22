@@ -24,6 +24,8 @@ Everything people read on the site is in this folder. This repo is public, so on
 - **No em dashes.** Anywhere.
 - It is **dangerOS**: lowercase d, capital OS, even at the start of a sentence. The company is **dangerOS Studios**.
 - Say "**a** VP of Product at Entrata." There are several. Never say he "leads product" there. He "helps lead" the shift to AI.
+- **Entrata only appears in his own words** (chat messages, About) and in his job history. Never at the top of anything: headers, taglines, page descriptions, share pictures. Those should stay true wherever he works.
+- In his own words he is a VP of Product at Entrata **and the founder of dangerOS Studios**.
 - He joined Entrata in December 2021. Do not write "nearly a decade."
 - Do not make him sound like an AI influencer. AI is the latest chapter of a career in engineering, support, product and operations.
 - Never sell headcount growth. Show results that got better without adding people: automation, better processes, happier customers.

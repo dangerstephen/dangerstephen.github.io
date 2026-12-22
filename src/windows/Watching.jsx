@@ -2,13 +2,24 @@ import { h } from 'preact';
 import { Window, Page } from './Window.jsx';
 import { watching, notices } from '../content/characters.js';
 
-// The easter egg. Nothing in here is ever saved or sent. Keep it that way.
+// The easter egg. Nothing in here is ever sent, and only the chats are kept, on the visitor's device: see memory.js. Keep it that way.
 export const Watching = ({ w, desk, state }) => {
   const words = watching[state.who];
+  const forget = (
+    <button class="btn" onClick={desk.forget}>
+      Forget me
+    </button>
+  );
   return (
     <Window name="watch" title={words.title} w={w}>
       <Page>
-        {words.intro && <p class="small">{words.intro}</p>}
+        {/* at the top, so the window stays short and off the monster's words */}
+        {words.intro && (
+          <div class="facts-top">
+            <p class="small">{words.intro}</p>
+            {forget}
+          </div>
+        )}
         <ul class="facts">
           {notices(state.who, desk.stats()).map((text) => (
             <li>{text}</li>
@@ -19,11 +30,7 @@ export const Watching = ({ w, desk, state }) => {
             <strong>{words.bold}</strong> {words.text}
           </p>
         )}
-        <div class="row">
-          <button class="btn" onClick={desk.forget}>
-            Forget me
-          </button>
-        </div>
+        {!words.intro && <div class="row">{forget}</div>}
       </Page>
     </Window>
   );

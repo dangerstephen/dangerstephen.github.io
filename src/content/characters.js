@@ -2,6 +2,8 @@
 export const lines = {
   // the robot belongs to Stephen. it is not Stephen.
   hello: { me: "i'm with him.", os: 'drag a file here. i bite.', osSmall: 'feed me. i bite.' },
+  // they have been here in the last 48 hours, and their chat is still there
+  back: { me: 'oh, you came back. hi.', os: 'you came back. i kept your spot.' },
   hint: 'psst. my other half is up there.',
   idle: { me: 'still there? no rush.', os: 'you stopped moving. i noticed.' },
   pokes: {
@@ -70,10 +72,10 @@ export const lines = {
 };
 
 export const watching = {
-  me: { title: 'What I noticed', bold: 'You found it.', text: 'This never leaves the page. I just like company.' },
+  me: { title: 'What I noticed', bold: 'You found it.', text: 'This never leaves your device. I just like company.' },
   os: {
     title: 'What it knows',
-    intro: 'this is all of it. it updates as you move.',
+    intro: 'this is all of it. live.',
     bold: 'Creepy? A little.',
     text: 'Good help pays attention, so you only explain things once. You see everything it knows, and it forgets when you say so.',
   },
@@ -82,8 +84,8 @@ export const watching = {
 export const count = (n, one, many) => n + ' ' + (n === 1 ? one : many);
 export const times = (n) => (n === 1 ? 'once' : n + ' times');
 
-// The list in the "watching you" window. Every line must be true and must stay on the page.
-export function notices(who, { time, clock, name, task, feet, taps, windows, fed, pokes, phone, late, weekend }) {
+// The list in the "watching you" window. Every line must be true and must stay on the visitor's device.
+export function notices(who, { time, clock, name, task, feet, taps, windows, fed, pokes, phone, late, weekend, until }) {
   const me = who === 'me';
   const walked = count(feet, 'foot', 'feet');
   const list = me
@@ -105,5 +107,6 @@ export function notices(who, { time, clock, name, task, feet, taps, windows, fed
   if (!me && task) list.push('you hate this: ' + task + '.');
   if (!me && fed) list.push('you fed me ' + count(fed, 'thing', 'things') + '. thank you.');
   if (pokes) list.push(me ? 'you booped me ' + times(pokes) + '.' : 'you poked my eye ' + times(pokes) + '. rude.');
+  if (until) list.push((me ? "i'll remember you until " : 'i remember you until ') + until + '.');
   return list;
 }

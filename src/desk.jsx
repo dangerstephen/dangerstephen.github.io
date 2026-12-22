@@ -1,8 +1,10 @@
 import { h, Component } from 'preact';
 import { URLS, dress, slug, whoFromUrl } from './site.js';
+import * as memory from './memory.js';
+import { between, clock, soon, today, typingTime } from './time.js';
 import { EMAIL } from './content/stephen.js';
 import { services, files, moreFiles, stepsFor, demo } from './content/dangeros.js';
-import { reply, hello, helloAgain, quiet, start, freshMind } from './content/chat.js';
+import { reply, hello, helloAgain, start, freshMind } from './content/chat.js';
 import { LOOKUP } from './content/context.js';
 import { lines } from './content/characters.js';
 import { WIDTHS, PLACES, OPEN_FIRST, ROOMY, SHEETS, ADDRESSES } from './windows/index.js';
@@ -61,7 +63,12 @@ export class Desk extends Component {
     this.arrived = this.lastMove = Date.now();
     this.mousePixels = 0;
     this.taps = 0;
-    this.minds = { me: freshMind(), os: freshMind() }; // what the chat has already said
+    // Chats from the last 48 hours, if this visitor had any
+    const kept = { me: memory.recall('me'), os: memory.recall('os') };
+    const known = kept.me || kept.os || {};
+    this.back = { me: !!kept.me, os: !!kept.os };
+    this.minds = mapValues(kept, (chat) => ({ ...freshMind(), ...(chat && chat.mind) })); // what the chat has already said
+    this.coming = []; // lines on their way: { who, message, timers }
     this.waiting = []; // messages sent while the other side is typing
     this.spoken = {}; // how far along each list of lines is
     this.saidAt = this.movedAt = Date.now();
@@ -77,13 +84,14 @@ export class Desk extends Component {
       typed: false, // the keyboard is up, on a phone
       boot: true,
       windows: this.freshWindows(who),
-      logs: { me: [], os: [] },
-      seen: { me: 0, os: 0 }, // how many messages have been read
-      step: { ...start },
+      logs: mapValues(kept, (chat) => (chat ? chat.log : [])),
+      seen: mapValues(kept, (chat) => (chat ? chat.log.length : 0)), // how many messages have been read
+      step: mapValues(kept, (chat, id) => (chat ? chat.step : start[id])),
       typing: false,
+      wiping: false, // the chat is starting over
       draft: '',
-      name: '',
-      task: '',
+      name: known.name || '',
+      task: known.task || '',
       mood: 'calm', // calm, hungry, chew, ouch, shut, love
       say: '',
       files: files.map((t) => ({ t, x: 0, y: 0, s: '' })),
@@ -95,7 +103,7 @@ export class Desk extends Component {
       blink: '',
       ask: '',
       run: null, // the task being eaten: see windows/Demo.jsx
-      began: '',
+      began: Date.now(),
       service: 0,
       deep: false, // phones: looking at one service
       noCursor: false,
@@ -113,7 +121,6 @@ export class Desk extends Component {
   // ---------------------------------------------------------------- life cycle
   componentDidMount() {
     this.fit();
-    this.setState({ began: this.clock() });
     this.second = setInterval(() => {
       this.setState((s) => ({ tick: s.tick + 1 }));
       this.heartbeat();
@@ -168,9 +175,11 @@ export class Desk extends Component {
   }
 
   componentDidUpdate(_, before) {
-    const { say, who, logs, seen, typing } = this.state;
+    const { say, who, logs, seen, step, name, task, typing } = this.state;
     if (before.say !== say) this.saidAt = Date.now();
     this.measure();
+    const learned = before.name !== name || before.task !== task;
+    ['me', 'os'].forEach((id) => (learned || before.logs[id] !== logs[id] || before.step[id] !== step[id]) && this.remember(id));
     // Keep the chat scrolled to the newest message, and count it as read.
     const box = this.scroll.current;
     const size = logs[who].length + (typing ? 0.5 : 0);
@@ -203,10 +212,16 @@ export class Desk extends Component {
     return typeof line === 'function' ? line(this.stats()) : line;
   }
 
-  // Runs every second. Small signs of life: glances, remarks, a nudge in a quiet chat, and falling asleep.
+  // Runs every second. Small signs of life: glances, remarks, and falling asleep.
+  // The creature may speak up. The chat never does: it only answers.
   heartbeat() {
-    const { who, asleep, mood, typing, windows, draft, logs, tick, touch, phone } = this.state;
-    if (document.hidden || asleep || this.busy) return;
+    const { who, asleep, mood, logs, tick, touch, phone } = this.state;
+    if (document.hidden || this.busy) return;
+    // a tab left open for days still forgets on time
+    const old = ['me', 'os'].filter((id) => Date.now() > (memory.until(logs[id]) || Infinity));
+    old.forEach((id) => this.wipe(id));
+    if (old.includes(who)) return this.send(who, hello[who]({}));
+    if (asleep) return;
     this.makeRoom();
     if ((touch || phone) && tick % 4 === 3 && !isTyping()) this.glance();
     const quietFor = Date.now() - this.lastMove;
@@ -215,21 +230,8 @@ export class Desk extends Component {
       this.idle = true;
       return this.setState({ say: lines.idle[who] });
     }
-    const mind = this.minds[who];
-    if (quietFor > 14000 && windows.msgs.open && !typing && !draft && !mind.nudged && logs[who].some((m) => m.me)) {
-      mind.nudged = true;
-      return this.send(who, quiet[who]);
-    }
     if (!this.idle && mood === 'calm' && Date.now() - this.saidAt > 15000)
       this.setState({ say: this.nextLine('ambient' + who, lines.ambient[who]) });
-  }
-
-  clock() {
-    return new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-  }
-
-  day() {
-    return new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }).replace(',', '');
   }
 
   // ---------------------------------------------------------------- layout
@@ -542,6 +544,7 @@ export class Desk extends Component {
     this.busy = true;
     const who = this.state.who === 'me' ? 'os' : 'me';
     if (fromBackButton !== true) this.step({}, URLS[who]);
+    this.settle();
     this.timers.forEach(clearTimeout);
     this.waiting = [];
     this.moving = this.tossing = false;
@@ -577,12 +580,18 @@ export class Desk extends Component {
 
   greet(who) {
     if (who === 'os' && this.state.windows.demo.open) this.eat(this.sample());
-    this.setState({ say: who === 'me' ? lines.hello.me : this.phone || this.small ? lines.hello.osSmall : lines.hello.os });
-    if (who === 'me' && !this.hinted) {
+    const back = this.back[who]; // they were here in the last 48 hours
+    this.back[who] = false;
+    const first = who === 'me' ? lines.hello.me : this.phone || this.small ? lines.hello.osSmall : lines.hello.os;
+    this.setState({ say: back ? lines.back[who] : first });
+    if (who === 'me' && !back && !this.hinted) {
       this.hinted = true;
       this.later(() => this.state.say === lines.hello.me && this.setState({ say: lines.hint }), 7000);
     }
-    if (!this.state.logs[who].length) this.send(who, hello[who](this.state));
+    const log = this.state.logs[who];
+    const last = log[log.length - 1];
+    if (!last) this.send(who, hello[who](this.state));
+    else if (last.me) this.respond(last.t); // they left before the answer came
   }
 
   // ---------------------------------------------------------------- chat
@@ -592,26 +601,83 @@ export class Desk extends Component {
     return logs[who].slice(seen[who]).filter((m) => !m.me).length;
   }
 
-  // Sends lines one by one, with typing dots in between. Longer lines take longer to type.
+  // Sends lines one by one, the way a person does: a moment to read, typing dots, a message, a breath, more dots.
   send(who, list, then) {
-    let at = 0;
-    this.setState({ typing: true });
+    let wait = this.state.logs[who].length ? between(500, 1100) : 300;
     list.forEach((item, i) => {
-      const last = i === list.length - 1;
-      at += typeof item === 'string' ? Math.min(1900, 520 + item.length * 13) : 550;
-      this.later(() => {
-        const message = typeof item === 'string' ? { t: item } : item;
-        this.setState((s) => ({ typing: !last, logs: { ...s.logs, [who]: [...s.logs[who], message] } }));
-        if (!last) return;
-        if (then) then();
-        if (this.waiting.length) this.respond(this.waiting.splice(0).join(' '));
-      }, at);
+      const message = { ...(typeof item === 'string' ? { t: item } : item), at: Date.now() };
+      const line = { who, message, timers: [this.later(() => this.setState({ typing: true }), wait)] };
+      wait += typingTime(message.t);
+      line.timers.push(
+        this.later(() => {
+          this.coming = this.coming.filter((l) => l !== line);
+          this.say(who, message);
+          if (i < list.length - 1) return;
+          if (then) then();
+          if (this.waiting.length) this.respond(this.waiting.splice(0).join(' '));
+        }, wait),
+      );
+      wait += between(250, 650);
+      this.coming.push(line);
     });
   }
 
+  say(who, message) {
+    this.setState((s) => ({ typing: false, logs: { ...s.logs, [who]: [...s.logs[who], { ...message, at: Date.now() }] } }));
+  }
+
+  // The visitor moved on while something was being typed: say the rest at once.
+  settle() {
+    const rest = this.coming;
+    this.coming = [];
+    rest.forEach((line) => {
+      line.timers.forEach(clearTimeout);
+      this.say(line.who, line.message);
+    });
+  }
+
+  // Keeps a chat for 48 hours, in the visitor's own browser. What is still being typed counts as said.
+  remember(who) {
+    const { logs, step, name, task } = this.state;
+    const rest = this.coming.filter((line) => line.who === who).map((line) => line.message);
+    memory.keep(who, { log: [...logs[who], ...rest], step: step[who], mind: this.minds[who], name, task });
+  }
+
+  // Forgets one chat, and what was learned in it.
+  wipe(who) {
+    this.coming.forEach((line) => line.who === who && line.timers.forEach(clearTimeout));
+    this.coming = this.coming.filter((line) => line.who !== who);
+    this.waiting = [];
+    this.minds[who] = freshMind();
+    this.lastSize = -1;
+    this.setState((s) => ({
+      typing: false,
+      wiping: false,
+      [who === 'me' ? 'name' : 'task']: '',
+      logs: { ...s.logs, [who]: [] },
+      seen: { ...s.seen, [who]: 0 },
+      step: { ...s.step, [who]: start[who] },
+    }));
+  }
+
+  // The button in the chat, or typing "start over".
+  startOver = () => {
+    const { who } = this.state;
+    if (this.busy) return;
+    this.setState({ wiping: true });
+    // Not one of this.timers: switching sites must not leave it half done.
+    setTimeout(
+      () => {
+        this.wipe(who);
+        if (this.state.who === who && !this.busy) this.send(who, helloAgain[who]);
+      },
+      still() ? 0 : 320,
+    );
+  };
+
   fromVisitor(text, react) {
     const { who } = this.state;
-    this.setState((s) => ({ draft: '', logs: { ...s.logs, [who]: [...s.logs[who], { me: true, t: text, at: this.clock() }] } }));
+    this.setState((s) => ({ draft: '', logs: { ...s.logs, [who]: [...s.logs[who], { me: true, t: text, at: Date.now() }] } }));
     if (react) this.react(react);
   }
 
@@ -635,13 +701,14 @@ export class Desk extends Component {
     const text = raw.trim();
     if (!text) return;
     this.fromVisitor(text);
-    if (this.state.typing) this.waiting.push(text);
+    if (this.coming.length) this.waiting.push(text);
     else this.respond(text);
   };
 
   respond(text) {
     const { who, step, task, name } = this.state;
-    const r = reply(who, text, { step: step[who], task, name, asked: this.asked, mind: this.minds[who], stats: this.stats() });
+    const r = reply(who, text, { step: step[who], task, name, mind: this.minds[who], stats: this.stats() });
+    if (r.restart) return this.later(r.restart === 'all' ? this.forget : this.startOver, 600);
     if (r.react) this.react(r.react);
     if (r.name) this.setState({ name: r.name });
     if (r.task) this.setState({ task: r.task });
@@ -654,6 +721,7 @@ export class Desk extends Component {
 
   sayHi = () => {
     const step = this.state.step.me;
+    this.settle();
     this.open('msgs');
     if (step === 'any') {
       this.setStep('project');
@@ -663,7 +731,8 @@ export class Desk extends Component {
 
   askAbout = (service) => {
     const name = service.name.replace('Your own', 'my own').replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase());
-    this.asked = service.name;
+    this.minds.os.service = service.name;
+    this.settle();
     this.open('msgs');
     this.setStep('service');
     this.fromVisitor(service.name === 'Downloads' ? 'Tell me when the downloads are ready.' : `Tell me about ${name}.`, '😈');
@@ -818,9 +887,10 @@ export class Desk extends Component {
     const s = this.state;
     const now = new Date();
     const seconds = Math.floor((Date.now() - this.arrived) / 1000);
+    const kept = Math.max(memory.until(s.logs.me), memory.until(s.logs.os)); // when the last chat is forgotten
     return {
       time: Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0'),
-      clock: this.clock(),
+      clock: clock(),
       name: s.name,
       task: s.task,
       feet: Math.round(this.mousePixels / 96 / 12), // 96 pixels to an inch
@@ -831,6 +901,7 @@ export class Desk extends Component {
       phone: s.phone,
       late: now.getHours() >= 18 || now.getHours() < 6,
       weekend: now.getDay() === 0 || now.getDay() === 6,
+      until: kept && soon(kept),
     };
   }
 
@@ -838,20 +909,14 @@ export class Desk extends Component {
     const { who } = this.state;
     this.mousePixels = 0;
     this.taps = 0;
-    this.minds = { me: freshMind(), os: freshMind() };
-    this.waiting = [];
     this.heldOut = 0;
     this.arrived = Date.now();
-    this.asked = '';
+    this.wipe('me');
+    this.wipe('os');
     this.setState({
-      name: '',
-      task: '',
       pokes: 0,
       opened: 0,
       fed: 0,
-      logs: { me: [], os: [] },
-      seen: { me: 0, os: 0 },
-      step: { ...start },
       secrets: 1,
       net: null,
       mood: 'shut',
@@ -1049,7 +1114,7 @@ export class Desk extends Component {
       <div ref={this.root} class={classes.filter(Boolean).join(' ')}>
         {s.phone && <Home key={s.who} desk={this} state={s} />}
         {s.phone && !me && <HomeButton desk={this} />}
-        <MenuBar who={s.who} going={s.going} clock={this.clock()} day={this.day()} phone={s.phone} desk={this} />
+        <MenuBar who={s.who} going={s.going} clock={clock()} day={today()} phone={s.phone} desk={this} />
         {me && !s.phone && (
           <button class="folder" onClick={() => this.open('secret')}>
             <FolderIcon />

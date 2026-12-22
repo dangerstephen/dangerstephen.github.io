@@ -100,6 +100,58 @@
   font-weight: 600;
   line-height: 1.2;
 }
+/* wipes the chat: an arrow that grows into a question */
+.again {
+  position: absolute;
+  right: 16px;
+  top: 16px;
+  height: 32px;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: 18px 0fr;
+  align-items: center;
+  padding: 0 7px;
+  border-radius: 99px;
+  background: var(--fill);
+  color: var(--dim);
+  font-size: 14px;
+  font-weight: 600;
+  transition:
+    grid-template-columns 0.4s var(--snappy),
+    padding 0.4s var(--snappy),
+    transform 0.45s var(--snappy),
+    background-color 0.2s,
+    color 0.2s;
+  animation: seen 0.3s;
+}
+.again span {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-indent: 6px;
+  text-align: left;
+}
+.again.sure {
+  grid-template-columns: 18px 1fr;
+  padding-right: 13px;
+  background: var(--acc);
+  color: #fff;
+}
+.again:active {
+  transform: scale(0.92);
+  transition-duration: 0.1s;
+}
+@keyframes seen {
+  from {
+    opacity: 0;
+  }
+}
+@media (hover: hover) {
+  .again:not(.sure):hover {
+    background: var(--press);
+    color: var(--ink);
+  }
+}
 .log {
   flex: 1;
   min-height: 0;
@@ -115,15 +167,22 @@
 .log > * {
   flex: none;
 }
+.log-keep,
 .log-day,
 .log-read {
   color: var(--dim);
   font-size: 13px;
   line-height: 1.4;
 }
+.log-keep,
+.log-day {
+  text-align: center;
+}
 .log-day {
   margin-bottom: 8px;
-  text-align: center;
+}
+.msg ~ .log-day {
+  margin-top: 16px;
 }
 .log-day strong {
   font-weight: 600;
@@ -143,8 +202,11 @@
   font-size: 17px;
   line-height: 1.31;
   overflow-wrap: anywhere;
-  animation: say 0.5s var(--bouncy);
   transform-origin: 0 100%;
+}
+.msg.new,
+.card.new {
+  animation: say 0.5s var(--bouncy);
 }
 @keyframes say {
   from {
@@ -164,6 +226,16 @@
 }
 .gap {
   margin-top: 9px;
+}
+/* starting over */
+.log.wiping > * {
+  opacity: 0;
+  filter: blur(5px);
+  transform: scale(0.94);
+  transition:
+    opacity 0.28s,
+    filter 0.28s,
+    transform 0.3s;
 }
 .tail:after {
   content: '';
@@ -235,7 +307,6 @@
   overflow: hidden;
   border-radius: 19px;
   background: var(--them);
-  animation: say 0.5s var(--bouncy);
   transform-origin: 0 100%;
   transition: transform 0.45s var(--snappy);
 }
@@ -359,6 +430,22 @@
 }
 .ph .talk .tb-x {
   top: 18px;
+}
+.ph .again {
+  left: 14px;
+  right: auto;
+  top: 18px;
+  height: 30px;
+  padding-left: 6px;
+  padding-right: 6px;
+}
+.ph .again.sure {
+  padding-right: 12px;
+}
+.ph .again:after {
+  content: '';
+  position: absolute;
+  inset: -9px;
 }
 .ph .log {
   padding: 12px 18px 10px;

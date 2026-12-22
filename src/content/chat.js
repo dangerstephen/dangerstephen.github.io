@@ -16,7 +16,8 @@ import { count, times } from './characters.js';
 //        { studio: true } is the big dangerOS card
 
 export const start = { me: 'name', os: 'task' };
-export const freshMind = () => ({ used: {}, asked: [], last: null, next: null, often: '' });
+// What the chat keeps in mind. Saved with the chat for 48 hours, so plain values only.
+export const freshMind = () => ({ used: {}, asked: [], last: '', next: null, often: '', service: '' });
 
 const email = (title, subject, body) => ({ email: { title, subject, body } });
 const morning = () => {
@@ -25,23 +26,17 @@ const morning = () => {
 };
 
 export const hello = {
-  me: () => ['Oh, hi! 👋🏼', "I'm Stephen, a VP of Product in Salt Lake City. 🏔", "What's your name?"],
+  me: () => ['Oh, hi! 👋🏼', "I'm Stephen. I'm a VP of Product at Entrata and the founder of dangerOS Studios.", "What's your name?"],
   os: ({ name }) =>
     name
       ? ['hello, ' + name + '.', 'yes, i know your name. you told Stephen.', 'what task do you hate most?']
       : ['hello.', 'what task do you hate most?'],
 };
 
-// After "Forget me".
+// After "Start over" and "Forget me".
 export const helloAgain = {
   me: ['Oh, hi! 👋🏼', 'Have we met?', "What's your name?"],
   os: ['hello, stranger.', 'what task do you hate most?'],
-};
-
-// Sent once, if someone goes quiet with the chat open.
-export const quiet = {
-  me: ["No rush. If you're not sure what to ask, try something hard."],
-  os: ['you stopped typing. i can hear you thinking.', 'ask me something about AI. a real one.'],
 };
 
 // Suggested questions. By step first, then these pools, skipping what was already asked.
@@ -130,6 +125,10 @@ const stephenTopics = [
         stats.phone
           ? 'One of the icons knows more. It says keep out.'
           : 'There is a folder on my desktop that knows more. I would not open it.',
+      ],
+      [
+        'I remember this chat for 48 hours, so you can come back to it. It stays on your device and is never sent to me.',
+        'Want a clean start? Type "start over."',
       ],
     ],
     next: ['What is dangerOS?', 'Why does context matter?'],
@@ -329,7 +328,7 @@ const stephenTopics = [
         'It is a small computer with two accounts: mine and the monster’s. The switch is up top.',
         'On a computer, try dragging a window over the robot.',
       ],
-      ['No cookies, no trackers. It pays attention while you are here, and forgets when you leave.'],
+      ['No cookies, no trackers. This chat stays on your device for 48 hours, and then it is forgotten.'],
     ],
     next: ['What do you know about me?', 'What is dangerOS?'],
   },
@@ -471,7 +470,7 @@ const monsterTopics = [
       ],
       [
         'same as before, plus one more question about it.',
-        'it stays on this page. press forget me and it is gone.',
+        'our chat stays on your device for 48 hours. press forget me and it is gone now.',
         { open: 'watch', title: 'See all of it' },
       ],
     ],
@@ -486,6 +485,10 @@ const monsterTopics = [
         'give it your notes, your rules and your last ten tries. now it is useful.',
       ],
       ['the trick is not a bigger brain. it is a better memory, that you control.'],
+      [
+        'take this chat. i remember it for 48 hours, on your device, not mine.',
+        'type "start over" and i forget it. all memory should work like that.',
+      ],
     ],
     next: ['is my data safe?', 'can i run my own LLM?'],
   },
@@ -738,7 +741,7 @@ function take(mind, id, list, know) {
 
 function fromTopic(topic, mind, know, rerunLine) {
   const { lines, rerun } = take(mind, topic.id, topic.say, know);
-  mind.last = topic;
+  mind.last = topic.id;
   mind.next = topic.next || null;
   return { lines: rerun ? [rerunLine, ...lines] : lines, open: topic.open, step: topic.step };
 }
@@ -773,8 +776,8 @@ function stephenReply(text, { step, mind, ...know }) {
       lines: ['Love that. Send it over and I will write back.', email('Email this to me', 'Hi from your website', text)],
       step: 'any',
     };
-  if (mind.last && isMore(low))
-    return { step: 'any', ...clean(fromTopic(mind.last, mind, know, 'That is all I have on that one. From the top:')) };
+  const last = stephenTopics.find((t) => t.id === mind.last);
+  if (last && isMore(low)) return { step: 'any', ...clean(fromTopic(last, mind, know, 'That is all I have on that one. From the top:')) };
   if (topic) return { step: 'any', ...clean(fromTopic(topic, mind, know, 'We covered this, but I like the question.')) };
   mind.next = null;
   return { lines: take(mind, 'lost', stephenLost, know).lines, step: 'any' };
@@ -794,7 +797,7 @@ function yearly(low) {
   return ['that is too often.'];
 }
 
-function monsterReply(text, { step, mind, asked, ...know }) {
+function monsterReply(text, { step, mind, ...know }) {
   const low = plain(text);
   const { task } = know;
   know.text = text;
@@ -802,11 +805,12 @@ function monsterReply(text, { step, mind, asked, ...know }) {
     return {
       lines: [
         'noted. now tell Stephen. he does the paperwork.',
-        email('Email Stephen', 'dangerOS Studios: ' + (asked || 'a question'), text),
+        email('Email Stephen', 'dangerOS Studios: ' + (mind.service || 'a question'), text),
       ],
       step: 'after',
     };
-  if (mind.last && isMore(low)) return clean(fromTopic(mind.last, mind, know, "that's all i had. from the top."));
+  const last = monsterTopics.find((t) => t.id === mind.last);
+  if (last && isMore(low)) return clean(fromTopic(last, mind, know, "that's all i had. from the top."));
   const topic = findTopic(monsterTopics, low);
   if (step === 'look') {
     if (/^(yes|yeah|yep|sure|ok|okay|please|do it|go)\b/.test(low))
@@ -860,8 +864,15 @@ function monsterReply(text, { step, mind, asked, ...know }) {
 
 const clean = (r) => Object.fromEntries(Object.entries(r).filter(([, v]) => v !== undefined));
 
+// Wiping the chat, in the visitor's own words.
+const wipeChat =
+  /^(please )?(start (over|again)|restart|reset|(clear|delete|erase|wipe) (this|the|my|our)?( ?)(chat|conversation|messages)|new (chat|conversation))( please)?[.! ]*$/;
+const wipeAll = /^(please )?forget (me|this|it|everything|all of (it|this)|about me)( please)?[.! ]*$/;
+
 export function reply(who, text, memory) {
   if (crisis.test(plain(text))) return { lines: crisisLines };
+  if (wipeChat.test(plain(text))) return { restart: 'chat' };
+  if (wipeAll.test(plain(text))) return { restart: 'all' };
   const answer = (who === 'me' ? stephenReply : monsterReply)(text, memory);
   memory.mind.asked.push(plain(text));
   return answer;

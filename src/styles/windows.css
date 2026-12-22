@@ -345,8 +345,32 @@
   margin: -4px 0;
 }
 .facts li {
-  padding: 5.5px 0;
+  padding: 3.5px 0;
   line-height: 1.35;
+}
+/* short enough to stay off the monster's words, even when it knows everything */
+.desk:not(.ph) [data-w='watch'] .page {
+  gap: 13px;
+  padding-top: 2px;
+  padding-bottom: 15px;
+}
+.facts-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.facts-top .btn {
+  position: relative;
+  min-height: 32px;
+  padding: 0 14px;
+  font-size: 14.5px;
+}
+/* bigger to tap than it looks */
+.facts-top .btn:after {
+  content: '';
+  position: absolute;
+  inset: -6px;
 }
 .facts li + li {
   border-top: 1px solid var(--line);
@@ -539,12 +563,19 @@
 .ph .win:not(.full) .page {
   padding: 2px 22px 22px;
   gap: 13px;
+  /* a soft edge, so it is clear when there is more below */
+  -webkit-mask-image: linear-gradient(0deg, transparent 0, #000 24px);
+  mask-image: linear-gradient(0deg, transparent 0, #000 24px);
 }
 .ph .about-top {
   padding-top: 26px;
 }
 .ph .facts li {
-  padding: 8px 0;
+  padding: 6.5px 0;
+}
+.ph .facts-top .btn {
+  min-height: 37px;
+  font-size: 15px;
 }
 .ph .dossier div {
   grid-template-columns: 112px 1fr;

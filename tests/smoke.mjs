@@ -79,6 +79,17 @@ const small = (page) =>
     });
     return out.join(', ');
   });
+
+// The chat has said everything it wants to say: the suggested questions are back.
+const answered = (page) => page.locator('.asks .chip').first().waitFor({ timeout: 30000 });
+const write = async (page, text) => {
+  await page.getByLabel('Message', { exact: true }).fill(text);
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(300);
+  await answered(page);
+};
+const kept = (page) => page.evaluate(() => Object.keys(window.localStorage).join(' '));
+
 const fingers = async (page, where) => {
   const list = await small(page);
   check(`phone: ${where} is easy to hit with a finger${list && ` (${list})`}`, !list);
@@ -86,11 +97,13 @@ const fingers = async (page, where) => {
 
 async function computers() {
   const page = await open('');
-  await page.waitForTimeout(3500);
-  await page.getByLabel('Message', { exact: true }).fill("I'm Sam");
-  await page.keyboard.press('Enter');
-  await page.getByText('Nice to meet you, Sam.').first().waitFor();
-  check('chat learns a name', true);
+  await answered(page);
+  const top = await page.locator('.talk-top').innerText();
+  const about = await page.locator('meta[name=description], meta[property="og:description"]').evaluateAll((l) => l.map((m) => m.content));
+  check('no employer at the top of the chat or in link previews', !/entrata/i.test([top, ...about].join(' ')));
+  check('nothing is kept before a visitor writes', (await kept(page)) === '');
+  await write(page, "I'm Sam");
+  check('chat learns a name', (await page.getByText('Nice to meet you, Sam.').count()) > 0);
   await page.getByText('Where have you worked?').click();
   await win(page, 'resume').waitFor();
   check('asking about work opens experience', page.url().endsWith('#experience'));
@@ -159,20 +172,79 @@ async function conversation() {
   const chat = await open('dangeros/#messages');
   const ask = async (text) => {
     const before = await chat.locator('.msg.them:not(.dots)').count();
-    await chat.getByLabel('Message', { exact: true }).fill(text);
-    await chat.keyboard.press('Enter');
-    await chat.waitForFunction(
-      (n) => document.querySelectorAll('.msg.them:not(.dots)').length > n && !document.querySelector('.dots'),
-      before,
-    );
+    await write(chat, text);
     return (await chat.locator('.msg.them:not(.dots)').allInnerTexts()).slice(before).join(' ');
   };
-  await chat.waitForFunction(() => document.querySelectorAll('.msg.them').length >= 2 && !document.querySelector('.dots'));
+  await answered(chat);
   check('the monster is honest about being written', (await ask('are you an AI?')).includes('written answers'));
   check('a repeated question gets a new answer', (await ask('is my data safe?')) !== (await ask('is my data safe?')));
   await ask('updating the CRM');
   check('a task gets a plan for that kind of task', (await ask('every week')).includes('52 times'));
   await chat.close();
+}
+
+// The chat: typed like a person, never first, remembered for 48 hours, and gone when asked.
+async function memory() {
+  const HOUR = 3600000;
+  const messages = (page) => page.locator('.msg:not(.dots)').allInnerTexts();
+  const met = async (page) => (await messages(page)).join(' ').includes('Sam');
+  const page = await open('');
+  // a second visit from the same browser, some hours later
+  const later = async (hours) => {
+    const next = await page.context().newPage();
+    next.setDefaultTimeout(8000);
+    await next.clock.install({ time: Date.now() + hours * HOUR });
+    await next.goto(URL_);
+    await next.waitForTimeout(1500);
+    return next;
+  };
+  await answered(page);
+  await page.evaluate(() => {
+    window.dots = [];
+    window.sent = performance.now();
+    let from = 0;
+    new MutationObserver(() => {
+      const on = !!document.querySelector('.dots');
+      if (on && !from) from = performance.now();
+      if (!on && from) window.dots.push([from - window.sent, performance.now() - from]);
+      if (!on) from = 0;
+    }).observe(document.querySelector('.log'), { childList: true });
+    window.addEventListener('keydown', (e) => e.key === 'Enter' && (window.sent = performance.now()), true);
+  });
+  await write(page, "I'm Sam");
+  const dots = await page.evaluate(() => window.dots);
+  check('it reads your message before it types', dots[0][0] > 400);
+  check(
+    'every message takes one to three seconds to type, never the same',
+    dots.length === 2 && dots.every(([, ms]) => ms > 900 && ms < 3200) && Math.abs(dots[0][1] - dots[1][1]) > 5,
+  );
+  check('only the chat is kept', (await kept(page)) === 'chat-me' && (await page.context().cookies()).length === 0);
+
+  const nextDay = await later(24);
+  const before = await messages(nextDay);
+  check('a day later the chat is still there', (await met(nextDay)) && before.filter((t) => t.includes('Oh, hi!')).length === 1);
+  await nextDay.clock.fastForward('10:00');
+  await nextDay.waitForTimeout(4000);
+  check('the chat never writes first', (await messages(nextDay)).length === before.length);
+  await nextDay.locator('.again').click();
+  check('start over asks first', await met(nextDay));
+  await nextDay.waitForTimeout(400);
+  await nextDay.locator('.again').click();
+  await nextDay.locator('.msg', { hasText: 'Have we met?' }).waitFor({ timeout: 15000 });
+  check('start over wipes the chat', !(await met(nextDay)) && (await kept(nextDay)) === '');
+  await answered(nextDay);
+  await write(nextDay, 'Sam');
+  await nextDay.close();
+
+  const muchLater = await later(24 + 49);
+  await answered(muchLater);
+  check('after 48 hours it is forgotten', !(await met(muchLater)) && (await kept(muchLater)) === '');
+  await write(muchLater, 'Sam');
+  await muchLater.locator('.folder').click();
+  await win(muchLater, 'secret').getByText('Forget all of this').click();
+  await muchLater.waitForTimeout(400);
+  check('forget me wipes it too', (await kept(muchLater)) === '');
+  await page.context().close();
 }
 
 async function phones() {
@@ -188,7 +260,7 @@ async function phones() {
     await at('touchEnd');
     await settle(page);
   };
-  await page.waitForTimeout(3600);
+  await page.getByText('3', { exact: true }).waitFor({ timeout: 20000 });
   check('phone: a message is waiting on the home screen', (await page.locator('.badge').innerText()) === '3');
   await page.locator('.note').tap();
   await settle(page);
@@ -299,6 +371,7 @@ async function sizes() {
 try {
   await computers();
   await conversation();
+  await memory();
   await phones();
   await sizes();
 } catch (e) {
