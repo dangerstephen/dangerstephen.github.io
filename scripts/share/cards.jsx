@@ -44,7 +44,7 @@ const Stephen = () => (
         </defs>
         <Robot eye={none} />
       </svg>
-      <p class="say">i'm with him.</p>
+      <p class="say">hi! i'm his robot.</p>
     </div>
   </div>
 );

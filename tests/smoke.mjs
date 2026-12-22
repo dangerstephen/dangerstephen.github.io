@@ -1,7 +1,10 @@
 // npm test   Opens the built site in Chrome and walks through what must never break.
 // Uses your installed Chrome. Set CHROME=/path/to/chrome to use another one.
 import { chromium } from 'playwright-core';
+import { readFileSync } from 'node:fs';
 import { serve } from '../scripts/serve.mjs';
+import { about } from '../src/content/stephen.js';
+import { landing, services } from '../src/content/dangeros.js';
 
 const PORT = 8123;
 const URL_ = `http://localhost:${PORT}/`;
@@ -95,6 +98,18 @@ const fingers = async (page, where) => {
   check(`phone: ${where} is easy to hit with a finger${list && ` (${list})`}`, !list);
 };
 
+// The plain pages, for search engines and visitors without JavaScript, say the same as the app.
+function plainPages() {
+  const read = (f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8').replace(/’/g, "'");
+  const stephenPage = read('index.html');
+  const studioPage = read('dangeros/index.html');
+  check('the plain page about Stephen matches the app', stephenPage.includes(about.intro[0]) && stephenPage.includes(about.intro[2]));
+  check(
+    'the plain page about the studio matches the app',
+    studioPage.includes(landing.text) && services.every((s) => studioPage.includes(s.name) && studioPage.includes(s.line)),
+  );
+}
+
 async function computers() {
   const page = await open('');
   await answered(page);
@@ -103,7 +118,7 @@ async function computers() {
   check('no employer at the top of the chat or in link previews', !/entrata/i.test([top, ...about].join(' ')));
   check('nothing is kept before a visitor writes', (await kept(page)) === '');
   await write(page, "I'm Sam");
-  check('chat learns a name', (await page.getByText('Nice to meet you, Sam.').count()) > 0);
+  check('chat learns a name', (await page.getByText('Nice to meet you, Sam!').count()) > 0);
   await page.getByText('Where have you worked?').click();
   await win(page, 'resume').waitFor();
   check('asking about work opens experience', page.url().endsWith('#experience'));
@@ -112,7 +127,7 @@ async function computers() {
   await win(page, 'start').waitFor();
   check('switch goes to dangerOS', page.url().endsWith('/dangeros/') && (await page.title()) === 'dangerOS Studios');
   await page.waitForTimeout(700);
-  check('the monster remembers the name', (await page.getByText('you’re Sam.').count()) === 1);
+  check('the monster remembers the name', (await win(page, 'watch').locator('dd strong', { hasText: 'Sam' }).count()) === 1);
   check('the demo starts from the beginning', /Chewing|Step 1/.test(await win(page, 'demo').locator('.run-top').innerText()));
 
   await page.locator('.offers .chip').first().click();
@@ -161,7 +176,7 @@ async function computers() {
   await room.getByText('Lasted').waitFor();
   check('the folder opens without asking anyone', asked === 0);
   allowed = true;
-  await room.getByText('Do my IP').click();
+  await room.getByText('Look up my IP').click();
   await room.getByText('203.0.113.7').waitFor();
   check('the folder shows the IP when asked', asked === 1);
   allowed = false;
@@ -181,6 +196,50 @@ async function conversation() {
   await ask('updating the CRM');
   check('a task gets a plan for that kind of task', (await ask('every week')).includes('52 times'));
   await chat.close();
+}
+
+// Where the eye is, away from its resting place.
+const eyeAt = (page) =>
+  page.evaluate(() => {
+    const m = new DOMMatrix(getComputedStyle(document.querySelector('.creature .look')).transform);
+    return Math.hypot(m.e, m.f);
+  });
+
+// "What it knows": it guesses, you answer, and everything it has is written down below.
+async function file() {
+  const page = await open('dangeros/');
+  const card = page.locator('.guess');
+  await card.locator('h2').waitFor();
+  const first = await card.locator('h2').innerText();
+  check('the monster makes a guess and says why', (await card.locator('p').last().innerText()).startsWith('because'));
+  await card.getByText('yep').click();
+  check('it keeps score', (await card.innerText()).includes('1 out of 1'));
+  await page.waitForTimeout(2300);
+  check('then it guesses something else', (await card.locator('h2').innerText()) !== first);
+  for (let i = 0; i < 4; i += 1) {
+    await card.getByText('nope').click();
+    await page.waitForTimeout(2300);
+  }
+  check('after five it adds up', (await card.innerText()).includes('1 out of 5'));
+  await page.locator('.feed input').fill('weekly report');
+  await page.locator('.feed .btn').click();
+  const row = win(page, 'watch').locator('dd strong', { hasText: 'weekly report' });
+  await row.waitFor();
+  check('the file remembers what you told it', true);
+  await win(page, 'watch').locator('.tb-act').click();
+  await page.waitForTimeout(400);
+  check('forget me empties the file', (await row.count()) === 0 && (await card.innerText()).includes('guess 1 of'));
+
+  const box = await page.locator('.mon').boundingBox();
+  const [x, y] = [box.x + box.width * 0.42, box.y + box.height * 0.55];
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x - 70, y + 20, { steps: 8 });
+  check('you can grab the eye and pull it', (await eyeAt(page)) > 30 && (await page.locator('.creature.tugged').count()) === 1);
+  await page.mouse.up();
+  await page.waitForTimeout(3000);
+  check('it springs back when you let go', (await eyeAt(page)) < 25 && (await page.locator('.creature.tugged').count()) === 0);
+  await page.close();
 }
 
 // The chat: typed like a person, never first, remembered for 48 hours, and gone when asked.
@@ -222,7 +281,7 @@ async function memory() {
 
   const nextDay = await later(24);
   const before = await messages(nextDay);
-  check('a day later the chat is still there', (await met(nextDay)) && before.filter((t) => t.includes('Oh, hi!')).length === 1);
+  check('a day later the chat is still there', (await met(nextDay)) && before.filter((t) => t.includes('I’m Stephen')).length === 1);
   await nextDay.clock.fastForward('10:00');
   await nextDay.waitForTimeout(4000);
   check('the chat never writes first', (await messages(nextDay)).length === before.length);
@@ -269,6 +328,14 @@ async function phones() {
   await page.goBack();
   await settle(page);
   check('phone: the back gesture closes it', (await windows(page)) === '' && new URL(page.url()).pathname === '/');
+  const robot = await page.locator('.mon').boundingBox();
+  const finger = (type, x, y) => touch.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+  const [x, y] = [robot.x + robot.width * 0.46, robot.y + robot.height * 0.56];
+  await finger('touchStart', x, y);
+  for (let i = 1; i <= 10; i += 1) await finger('touchMove', x - i * 6, y);
+  check('phone: a finger can pull the eyes, all the way', (await eyeAt(page)) > 30);
+  await finger('touchEnd');
+  await settle(page);
   await dock(page, 'about').tap();
   await settle(page);
   await swipe(90, 140);
@@ -278,6 +345,12 @@ async function phones() {
 
   await page.locator('.seg button').nth(1).tap();
   await page.waitForTimeout(1600);
+  await dock(page, 'watch').tap();
+  await settle(page);
+  check('phone: the file opens on a guess', await inView(page.locator('.guess .btn').first()));
+  await fingers(page, 'the file');
+  await win(page, 'watch').getByLabel('Close').tap();
+  await settle(page);
   await dock(page, 'services').tap();
   await settle(page);
   const slid = await page.locator('.svc').evaluate((el) => {
@@ -369,8 +442,10 @@ async function sizes() {
 }
 
 try {
+  plainPages();
   await computers();
   await conversation();
+  await file();
   await memory();
   await phones();
   await sizes();

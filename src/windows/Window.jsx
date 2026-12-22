@@ -25,23 +25,31 @@ export const frame = (name, w, height) => ({
 });
 
 // The frame every window shares: close, minimize, zoom, title, drag. On phones: a title, a close button, and a pull to dismiss.
-// title: shown in the bar. sub: a second line on phones. back: { title, go } shows a back button on phones.
-export const Window = ({ name, title, sub, back, w, height, children }) => (
-  <section {...frame(name, w, height)} aria-label={title}>
-    <div class="tb" onPointerDown={w.grab} onDblClick={w.phone ? undefined : w.zoomed}>
-      {!w.phone && <Lights w={w} />}
-      {w.phone && back && (
-        <button class="tb-back" onClick={back.go}>
-          <Sign name="back" size={20} width={2.4} />
-          {back.title}
-        </button>
-      )}
-      <span class="tb-title">{title}</span>
-      <CloseButton w={w} />
-    </div>
-    {children}
-  </section>
-);
+// title: shown in the bar. back: { title, go } shows a back button on phones. action: { title, go } is a small button in the bar. kind: an extra class.
+export const Window = ({ name, title, back, action, kind, w, height, children }) => {
+  const shape = frame(name, w, height);
+  return (
+    <section {...shape} class={cls(shape.class, kind)} aria-label={title}>
+      <div class="tb" onPointerDown={w.grab} onDblClick={w.phone ? undefined : w.zoomed}>
+        {!w.phone && <Lights w={w} />}
+        {w.phone && back && (
+          <button class="tb-back" onClick={back.go}>
+            <Sign name="back" size={20} width={2.4} />
+            {back.title}
+          </button>
+        )}
+        <span class="tb-title">{title}</span>
+        {action && (
+          <button class="tb-act" onClick={action.go}>
+            {action.title}
+          </button>
+        )}
+        <CloseButton w={w} />
+      </div>
+      {children}
+    </section>
+  );
+};
 
 // Red closes. Yellow shrinks it into the dock. Green makes it big.
 export const Lights = ({ w }) => (

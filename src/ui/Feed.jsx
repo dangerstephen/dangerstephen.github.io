@@ -11,7 +11,7 @@ export const Feed = ({ desk, state }) => (
       maxlength="40"
       placeholder={landing.box}
       value={state.ask}
-      onInput={(e) => desk.setState({ ask: e.target.value })}
+      onInput={(e) => desk.type('ask', e.target.value)}
     />
     <button class="btn main" type="submit" onMouseDown={(e) => e.preventDefault()}>
       {landing.button}

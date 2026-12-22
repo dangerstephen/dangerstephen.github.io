@@ -35,7 +35,7 @@ export const Home = ({ desk, state }) => (
               danger<span>OS</span>.
             </span>
           </h1>,
-          <p class="sub">{landing.phoneText}</p>,
+          <p class="sub">{landing.text}</p>,
           <Feed desk={desk} state={state} />,
           <div class="row try">
             {demo.tasks.slice(0, 2).map((task) => (

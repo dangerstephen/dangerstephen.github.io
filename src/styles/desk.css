@@ -453,11 +453,33 @@
   transform-origin: 150px 380px;
   transition: transform 0.35s var(--bouncy);
 }
-.look {
-  transition: transform 0.16s ease-out;
+/* .look is moved by characters/eyes.js */
+.mon {
+  touch-action: none; /* or phones take a pull for a scroll and cut it off */
 }
-.touch .look {
-  transition: transform 0.5s var(--smooth);
+.see {
+  transform-origin: 137px 215px;
+  transition: transform 0.2s var(--snappy);
+}
+/* someone is holding the eye */
+.tugged .bod {
+  transform: translate(calc(var(--lean) * 0.17px), calc(var(--sink) * 0.12px)) rotate(calc(var(--lean) * 0.045deg));
+  transition: none;
+}
+.tugged .lid {
+  animation: none;
+}
+.tugged .pu {
+  transform: scale(1.3, 1.06);
+}
+.tugged .see {
+  transform: scale(1.08, 1.16);
+}
+.tugged .brow {
+  transform: translateY(-30px);
+}
+.tugged.calm .jaw {
+  transform: scaleY(0.78);
 }
 .lid {
   transform-origin: 130px 210px;
