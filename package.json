@@ -4,11 +4,15 @@
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",
+    "resume": "node scripts/resume-pdf.mjs",
     "start": "node scripts/serve.mjs",
     "test": "node tests/smoke.mjs",
     "format": "prettier --write \"src/**/*.{js,jsx,css}\" \"scripts/*.mjs\" \"tests/*.mjs\""
   },
-  "prettier": { "printWidth": 140, "singleQuote": true },
+  "prettier": {
+    "printWidth": 140,
+    "singleQuote": true
+  },
   "devDependencies": {
     "@fontsource-variable/figtree": "^5.2.0",
     "@fontsource-variable/outfit": "^5.2.0",

@@ -18,7 +18,7 @@ export const Experience = ({ w, desk }) => (
         </div>
       ))}
       <div style="display: flex; flex-wrap: wrap; gap: 10px">
-        <a class="pill dark" href={BASE + 'resume.pdf'} target="_blank" rel="noopener">
+        <a class="pill dark" href={BASE + 'resume/'} target="_blank" rel="noopener">
           Get my resume
         </a>
         <button class="pill" onClick={desk.sayHi}>

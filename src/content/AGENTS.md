@@ -24,6 +24,8 @@ Everything people read on the site is in this folder. This repo is public, so on
 - Say "**a** VP of Product at Entrata." There are several. Never say he "leads product" there. He "helps lead" the shift to AI.
 - He joined Entrata in December 2021. Do not write "nearly a decade."
 - Do not make him sound like an AI influencer. AI is the latest chapter of a career in engineering, support, product and operations.
+- Never sell headcount growth. Show results that got better without adding people: automation, better processes, happier customers.
+- Stephen's own words for himself: product and operational leader, systems thinking, technical depth, operational excellence, range. AI is "part of the operating system underneath the work, not a feature on top."
 - Words a busy person understands the first time. No "leverage," "seamless," "unlock," or "transform your workflow."
 - "Your own LLM" means setting up a private model that knows someone's files. Never claim we train one from scratch.
 

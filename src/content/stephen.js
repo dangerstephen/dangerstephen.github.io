@@ -10,9 +10,9 @@ export const stephen = {
 export const about = {
   title: "Hi, I'm Stephen.",
   intro: [
-    "I've written the code, run the support team, and owned the roadmap. Today I'm a VP of Product at Entrata.",
+    "I've written the code, run the support team, and owned the roadmap. Today I'm a VP of Product at Entrata, where I help lead its AI-native transformation.",
     'That path gave me one strong opinion. The best product leaders understand the technology, the product, and how the work actually gets done. Plenty have one or two. I care about all three.',
-    'I like building things you can use without being an expert first.',
+    'I see AI as part of the operating system underneath the work, not a feature on top. The goal is teams that move faster and decide better, without everyone having to become an expert first.',
   ],
   sections: [
     {
@@ -38,7 +38,7 @@ export const experience = {
     {
       company: 'Entrata',
       detail: 'VP of Product. Here since December 2021',
-      text: 'I started in product operations, building the foundation our product teams run on. Then I took on products across several verticals and accounting. Now I help lead our shift to AI and how our teams build with it.',
+      text: 'I started in product operations, building the foundation our product teams run on. Then I moved to what they build, leading products across vertical markets and accounting. Now I help lead our AI-native transformation: AI agents, and how software gets built, operated and scaled.',
     },
     {
       company: 'Homie',
@@ -48,7 +48,7 @@ export const experience = {
     {
       company: 'Podium',
       detail: 'Technical lead, then support, then platform. 2017 to 2021',
-      text: 'Built the support team from the ground up and grew it by 350%. Customer satisfaction went from 89% to 97% while we grew from 30,000 users to 100,000. I finished on the platform: the APIs and integrations everything else depended on.',
+      text: 'Ran technical support while users more than tripled, from 30,000 to 100,000, and raised customer satisfaction from 89% to 97% by automating work and fixing processes. Then led the platform: the APIs and integrations everything else depended on.',
     },
     {
       company: 'Before that',

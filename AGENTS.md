@@ -23,7 +23,8 @@ Stephen Dangerfield's personal site and the dangerOS Studios site. They are one 
 | `src/site.js` | Web addresses, tab title and icon |
 | `src/styles.css` | All styles |
 | `assets/` | Built `app.js` and `styles.css`, plus fonts, photo, icons, share images |
-| `resume.pdf` | Public resume, without a phone number. `stephen_dangerfield_2021.pdf` is the same file, so old links still work. Replace both together |
+| `resume/index.html` | The resume, as one self-contained page. The source for `resume.pdf`. Public, so never put a phone number in it |
+| `resume.pdf` | Made from the page by `npm run resume`. `stephen_dangerfield_2021.pdf` is a copy, so old links still work |
 | `index.html`, `dangeros/index.html` | Page titles, share cards, and plain text for search engines and visitors without JavaScript |
 
 In code, `me` always means Stephen and `os` always means dangerOS.
@@ -41,7 +42,7 @@ Plain Preact with JSX, `h` imported by hand, and no other runtime library. Keep 
 
 ## Rules that must hold
 
-- **No tracking, cookies, storage or outside requests.** The "watching you" window promises this. `npm test` fails on any outside request. If this ever has to change, change the promise first.
+- **No tracking, cookies, storage or outside requests.** One exception: the resume saves drafts in the browser, only in `#edit` mode, which visitors never open. The "watching you" window promises this. `npm test` fails on any outside request. If this ever has to change, change the promise first.
 - **Pretend work is labeled.** "Demo with sample data" stays until the demo is real.
 - **Nothing pretends to be sent.** Messages open the visitor's email app. If a real form is added, say what happens to the message.
 - **The switch is visible on every screen size**, including phones.
@@ -60,6 +61,8 @@ Plain Preact with JSX, `h` imported by hand, and no other runtime library. Keep 
 2. Add its key to `WIDTHS` and to `PLACES` for each site it belongs to, in `src/windows/index.js`.
 3. Add it to `WINDOWS` in `src/desk.jsx`.
 4. Add a way in: the dock (`src/ui/Dock.jsx`) or the menu (`src/ui/MenuBar.jsx`). The phone dock is full at six icons.
+
+**Change the resume:** open `/resume/#edit`, click any words, then press Keep changes and put the downloaded file at `resume/index.html`. Or edit the text in `<main class="page">` by hand. Then run `npm run resume` and check that it is still one page. If the facts changed, update `src/content/stephen.js` too.
 
 **Teach the chat something:** add a rule in `src/content/chat.js`. The first match wins.
 
