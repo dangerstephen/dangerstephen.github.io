@@ -11,7 +11,7 @@ export const services = [
   {
     name: 'Personal OS',
     who: 'for you',
-    line: 'Your own set of AI helpers, built around how you work.',
+    line: 'An operating system underneath your work, not one more app on top. It is a set of AI helpers built around you.',
     points: [
       'We look at how your week really goes',
       'We set up helpers for the parts you repeat',

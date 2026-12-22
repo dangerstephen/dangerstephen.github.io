@@ -47,6 +47,12 @@ h3 b{font-weight:700;letter-spacing:.03em;text-transform:uppercase}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:.35in}
 
 [hidden]{display:none !important}
+/* the two chat moments: a question from the reader, an answer from Stephen */
+.head:has(.ask){border:0;padding:0;margin-bottom:5pt}
+.ask{font-size:10.5pt;padding:6.5pt 12pt;border-radius:14pt 14pt 4pt 14pt;margin-right:5pt}
+.ask:after{content:"";position:absolute;right:-5pt;bottom:0;width:10pt;height:12pt;background:#0A6FEA;clip-path:path("M0 0 V16 H13.3 Q5 14 5 2 Z")}
+.answer{position:relative;background:#E9EBF1;border-radius:14pt 14pt 14pt 4pt;padding:8pt 13pt;margin:0 .1in 0 5pt}
+.answer:after{content:"";position:absolute;left:-5pt;bottom:0;width:10pt;height:12pt;background:#E9EBF1;clip-path:path("M13.3 0 V16 H0 Q8.3 14 8.3 2 Z")}
 /* bar and edit tools, never printed */
 .tools{position:fixed;z-index:9;top:0;left:0;right:0;min-height:54px;padding:8px 18px;display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.94);border-bottom:1px solid #D5DEEE;font-size:15px}
 .tools button,.tools a.b{font:600 15px Figtree,Arial,sans-serif;border:0;border-radius:99px;padding:9px 17px;background:#EAF0FA;color:#1B2338;cursor:pointer;text-decoration:none}
@@ -94,14 +100,16 @@ h3 b{font-weight:700;letter-spacing:.03em;text-transform:uppercase}
 
 <section class="about">
   <div class="head"><h2>About me</h2><span class="ask">Who are you?</span></div>
+  <div class="answer">
   <p>Hi there! I'm Stephen, a product and operational leader with more than a decade of experience helping companies scale through systems thinking, technical depth and organizational transformation. My range covers engineering, technical support, product operations and product leadership.</p>
   <p>I treat AI as part of the operating system underneath the work, not a feature layered on top. I build systems that help teams move faster, make better decisions, and scale without everyone having to become an expert first.</p>
+  </div>
 </section>
 
 <section>
   <div class="head"><h2>Experience</h2><span class="ask">Where have you worked?</span></div>
   <div class="co"><h3><b>Entrata</b> | Salt Lake City, UT</h3>
-    <div class="job"><strong>VP of Product</strong> <span class="when">| May 2026 – Present</span><p>Help lead the company's AI-native transformation, focused on AI agents and rethinking how software is built, operated and scaled. My work spans product strategy, operational systems, vertical markets, accounting and investment management.</p></div>
+    <div class="job"><strong>VP of Product</strong> <span class="when">| May 2026 – Present</span><p>Help lead the company's AI-native transformation, from AI agents to how software is built, operated and scaled. My work spans product strategy, operational systems, vertical markets, accounting and investment management.</p></div>
     <div class="job"><strong>Senior Director of Product Management</strong> <span class="when">| Aug 2024 – Apr 2026</span><p>Moved from how product teams operate to what they build, across vertical markets and accounting.</p></div>
     <div class="job"><strong>Director of Product Operations</strong> <span class="when">| Dec 2021 – Aug 2024</span><p>Built the operating foundation the product organization runs on.</p></div>
   </div>
@@ -110,7 +118,7 @@ h3 b{font-weight:700;letter-spacing:.03em;text-transform:uppercase}
   </div>
   <div class="co"><h3><b>Podium</b> | Lehi, UT</h3>
     <div class="job"><strong>Product Manager, Platform</strong> <span class="when">| Sep 2019 – Aug 2021</span><p>Led the platform partners and customers built on, and sped up integration development by 40%. Also built a WordPress plugin that cut customer setup from about 10 minutes to under 20 seconds.</p></div>
-    <div class="job"><strong>Head of Product Support</strong> <span class="when">| Jun 2018 – Dec 2019</span><p>Raised customer satisfaction from 89% to 97% while users more than tripled, by automating work and fixing processes.</p></div>
+    <div class="job"><strong>Head of Product Support</strong> <span class="when">| Jun 2018 – Dec 2019</span><p>Raised satisfaction from 89% to 97% while users more than tripled, by automating work and fixing processes.</p></div>
     <div class="job"><strong>Technical Product Lead</strong> <span class="when">| Sep 2017 – May 2018</span></div>
   </div>
   <div class="co"><h3><b>Square One Labs</b> | San Francisco, CA</h3>
@@ -124,7 +132,7 @@ h3 b{font-weight:700;letter-spacing:.03em;text-transform:uppercase}
 
 <section class="two">
   <div><div class="head"><h2>Education</h2></div><p><strong>Utah State University</strong>, Computer Science</p><p>Utah Valley University</p></div>
-  <div><div class="head"><h2>Off the clock</h2></div><p>I run dangerOS Studios, plan too many trips, make stained glass, and am learning to ski.</p></div>
+  <div><div class="head"><h2>Off the clock</h2></div><p>I run dangerOS Studios, plan too many trips, and love trying new food, crafts and ideas.</p></div>
 </section>
 </main>
 

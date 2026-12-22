@@ -59,8 +59,8 @@ const stephenRules = [
     when: /who are/,
     say: () => ({
       lines: [
-        'I started as a software engineer. Then I built a support team from the ground up, and moved into product.',
-        'I like making hard things easy to use.',
+        "I'm a product and operational leader. I've written the code, run the support team, and owned the roadmap.",
+        'These days I build systems that help teams scale without everyone becoming an expert first.',
         { open: 'about', title: 'About me' },
       ],
       open: 'about',

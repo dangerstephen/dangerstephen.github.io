@@ -10,14 +10,14 @@ export const stephen = {
 export const about = {
   title: "Hi, I'm Stephen.",
   intro: [
-    "I've written the code, run the support team, and owned the roadmap. Today I'm a VP of Product at Entrata, where I help lead its AI-native transformation.",
+    "I'm a product and operational leader. I've written the code, run the support team, and owned the roadmap. Today I'm a VP of Product at Entrata, where I help lead its AI-native transformation.",
     'That path gave me one strong opinion. The best product leaders understand the technology, the product, and how the work actually gets done. Plenty have one or two. I care about all three.',
-    'I see AI as part of the operating system underneath the work, not a feature on top. The goal is teams that move faster and decide better, without everyone having to become an expert first.',
+    'I see AI as the operating system underneath the work, not a feature on top. The goal is teams that move faster, decide better, and scale without everyone having to become an expert first.',
   ],
   sections: [
     {
       title: 'Outside of work',
-      text: "Planning the next trip, making stained glass, and learning to ski. I live in Salt Lake City, so I'm out of excuses on that last one.",
+      text: 'Planning too many trips, and trying new food, crafts and ideas.',
     },
     {
       title: 'Good reasons to say hi',
@@ -33,7 +33,7 @@ export const links = [
 ];
 
 export const experience = {
-  line: 'Technical, product and operations. In that order, and then all at once.',
+  line: 'Product and operational leader. Systems thinking, technical depth, and a lot of range.',
   jobs: [
     {
       company: 'Entrata',
