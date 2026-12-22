@@ -47,7 +47,7 @@ export const experience = {
       company: 'Homie',
       role: 'Senior Product Manager, Fintech',
       when: '2021',
-      text: 'I worked on making it easier to buy a home, by connecting the real estate, financing and technology sides.',
+      text: 'I worked on making it easier to buy a home by connecting the real estate, financing and technology sides.',
     },
     {
       company: 'Podium',

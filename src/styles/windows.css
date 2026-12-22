@@ -488,6 +488,13 @@
 .punch .row {
   align-self: stretch;
 }
+.os-file.max .page {
+  align-items: center;
+}
+.os-file.max .page > * {
+  width: 100%;
+  max-width: 620px;
+}
 .look-up {
   display: flex;
   align-items: center;

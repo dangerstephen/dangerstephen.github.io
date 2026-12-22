@@ -428,10 +428,11 @@ async function sizes() {
           clear: !phone || wide || (box('.home').bottom <= box('.mon').top + box('.mon').height * 0.06 && box('.mon').height > 90),
           labels: !phone || [...document.querySelectorAll('.lab')].every((l) => l.offsetWidth <= l.parentNode.offsetWidth),
           // parts of the creature stick out past the edge: the screen must not slide over to show them
-          still: ((el) => {
+          still: [document.documentElement, document.body, document.querySelector('.desk')].every((el) => {
             el.scrollLeft = 60;
-            return el.scrollLeft === 0;
-          })(document.querySelector('.desk')),
+            el.scrollTop = 60;
+            return el.scrollLeft === 0 && el.scrollTop === 0;
+          }),
         };
       });
       const name = `/${path} at ${width} by ${height}`;

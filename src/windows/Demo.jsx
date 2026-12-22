@@ -43,7 +43,7 @@ export const Demo = ({ w, desk, state }) => {
           })}
         </ul>
         <div class="run-end">
-          <p>{!done ? 'It waits for your OK at the end.' : run.ok ? 'Approved. Off it goes.' : 'Nothing gets sent until you say so.'}</p>
+          <p>{!done ? 'It waits for your OK at the end.' : run.ok ? 'Approved. Off it goes.' : 'You get the final say.'}</p>
           {done && !run.ok && (
             <button class="btn go" onClick={desk.approve}>
               Approve
