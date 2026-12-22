@@ -1,5 +1,7 @@
 // The "Do not open" folder: everything a browser gives away without being asked.
 // Every line must be true for the visitor reading it. Nothing here is saved.
+import { count } from './characters.js';
+
 export const LOOKUP = 'https://get.geojs.io/v1/ip/geo.json';
 
 export const secret = {
@@ -58,10 +60,10 @@ export function dossier({ stats, heldOut, times, battery, net }) {
     ],
     ['Time here', stats.time, 'Still counting.'],
     stats.phone
-      ? ['Thumb work', stats.taps + (stats.taps === 1 ? ' tap' : ' taps'), 'I felt every one.']
+      ? ['Thumb work', count(stats.taps, 'tap', 'taps'), stats.taps === 1 ? 'I felt it.' : 'I felt every one.']
       : [
           'Mouse travel',
-          stats.feet + (stats.feet === 1 ? ' foot' : ' feet'),
+          count(stats.feet, 'foot', 'feet'),
           stats.feet < 30 ? 'Warming up.' : stats.feet < 150 ? 'That is a walk to the fridge.' : 'It has earned a rest.',
         ],
     stats.phone ? null : ['Clicks', String(stats.taps), stats.taps < 10 ? 'Careful. I like it.' : 'You press things. Clearly.'],

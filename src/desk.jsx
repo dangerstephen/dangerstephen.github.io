@@ -150,7 +150,11 @@ export class Desk extends Component {
     document.addEventListener('touchstart', () => {}, { passive: true }); // iPhones only show pressed buttons when the page listens for touches
     const view = window.visualViewport;
     if (view) ['resize', 'scroll'].forEach((name) => view.addEventListener(name, this.keyboard));
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => this.measure());
+    if (document.fonts && document.fonts.ready)
+      document.fonts.ready.then(() => {
+        this.measure();
+        this.hugAgain();
+      });
     this.openFromAddress();
     this.greet(this.state.who);
     setTimeout(() => this.setState({ boot: false }), 1500);
@@ -289,6 +293,13 @@ export class Desk extends Component {
     this.free = free;
     el.style.setProperty('--free', free + 'px');
     el.toggleAttribute('data-tight', free < 90);
+    this.hugAgain();
+  }
+
+  // Bubbles are measured when they appear. New room or a new font means measuring again.
+  hugAgain() {
+    const el = this.root.current;
+    if (el) el.querySelectorAll('.say, .msg').forEach(hug);
   }
 
   // Phones: when the keyboard comes up, shrink the desk to the part you can still see.

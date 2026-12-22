@@ -1,4 +1,5 @@
 import { kindOf } from './tasks.js';
+import { count, times } from './characters.js';
 
 // What each side of the chat says back. No AI here: it finds the topic, then picks an answer it has not used yet.
 // If a visitor asks whether this is AI, it tells the truth. Keep that.
@@ -125,7 +126,7 @@ const stephenTopics = [
     say: [
       ({ name, stats }) => [
         (name ? "You're " + name + ", and you've" : "You've") + ' been here ' + stats.time + '.',
-        stats.phone ? 'You tapped ' + stats.taps + ' times.' : 'Your mouse has moved about ' + stats.feet + ' feet.',
+        stats.phone ? 'You tapped ' + times(stats.taps) + '.' : 'Your mouse has moved about ' + count(stats.feet, 'foot', 'feet') + '.',
         stats.phone
           ? 'One of the icons knows more. It says keep out.'
           : 'There is a folder on my desktop that knows more. I would not open it.',
@@ -464,7 +465,7 @@ const monsterTopics = [
     say: [
       ({ name, task, stats }) => [
         (name ? 'you are ' + name + '. ' : '') + 'you have been here ' + stats.time + '.',
-        stats.phone ? 'you tapped ' + stats.taps + ' times.' : 'your mouse walked ' + stats.feet + ' feet.',
+        stats.phone ? 'you tapped ' + times(stats.taps) + '.' : 'your mouse walked ' + count(stats.feet, 'foot', 'feet') + '.',
         task ? 'and you hate this: ' + task + '.' : 'you have not told me what you hate. yet.',
         { open: 'watch', title: 'See all of it' },
       ],

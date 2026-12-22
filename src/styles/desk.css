@@ -4,6 +4,7 @@
   height: 100vh;
   height: 100dvh;
   overflow: hidden;
+  overflow: clip; /* hidden can still be nudged sideways by a phone. This cannot. */
   background:
     radial-gradient(60% 70% at 88% 96%, #7db0ff 0, rgba(125, 176, 255, 0) 100%),
     radial-gradient(70% 70% at 8% 4%, #f7fbff 0, rgba(247, 251, 255, 0) 100%),
@@ -650,6 +651,7 @@
   --gap: max(10px, calc(env(safe-area-inset-bottom) - 8px));
   --dock: calc(93px + var(--gap));
   --top: calc(56px + env(safe-area-inset-top));
+  --side: max(22px, calc(50cqw - 300px)); /* where the words start. Buttons and the creature line up with it */
 }
 .ph .bar {
   height: 56px;
@@ -737,10 +739,10 @@
 }
 /* The creature fills the room between the words above it and the dock. --free is measured in desk.jsx */
 .ph .creature {
-  --cw: clamp(92px, min(62cqw, (var(--free, 280px) - 12px) * var(--fits)), 340px);
+  --cw: clamp(92px, min(var(--most, 62cqw), (var(--free, 280px) - 12px) * var(--fits)), 340px);
   --fits: 0.8; /* the robot is taller, because of its lamp */
   width: var(--cw);
-  right: max(22px, calc(50cqw - 290px));
+  right: var(--side);
   bottom: calc(var(--dock) - var(--cw) * 0.1);
   transition:
     transform 0.6s var(--bouncy),
@@ -749,6 +751,7 @@
 }
 .ph.os .creature {
   --fits: 0.86;
+  --most: calc((100cqw - 2 * var(--side) - 170px) * 0.92); /* its spikes stop short of the services button */
 }
 .ph .say {
   max-width: min(236px, 57cqw);
@@ -756,11 +759,25 @@
   border-radius: 18px 18px 5px 18px;
   font-size: 15px;
 }
-/* a card is open above: talk from the side instead */
+/* the monster's horns are in the way up there, so it talks from the side */
+.ph.os .say {
+  right: calc(100% - 5px);
+  bottom: 59%;
+  max-width: min(236px, calc(100cqw - var(--cw) - var(--side) - 17px));
+}
+/* a card is open above: everyone talks from the side */
 .ph.busy .say {
   right: calc(100% + 6px);
   bottom: 42%;
   max-width: calc(100cqw - var(--cw) - 52px);
+}
+/* phone on its side: the words are over there, so back on top */
+@container desk (max-height: 480px) and (min-width: 540px) {
+  .ph.os:not(.busy) .say {
+    right: 34%;
+    bottom: 70.5%;
+    max-width: 200px;
+  }
 }
 .ph[data-tight] .creature {
   visibility: hidden;

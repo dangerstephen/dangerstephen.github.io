@@ -67,7 +67,8 @@ const small = (page) =>
         const top = document.elementFromPoint(x + dx, y + dy);
         return top && (top === el || el.contains(top));
       };
-      if (!r.width || !hit(0, 0)) return;
+      const cut = r.left < 0 || r.right > window.innerWidth; // half off a row you swipe sideways
+      if (!r.width || cut || !hit(0, 0)) return;
       let tall = 1;
       let wide = 1;
       for (let i = 1; i < 24 && hit(0, -i); i += 1) tall += 1;
@@ -207,6 +208,11 @@ async function phones() {
   await page.waitForTimeout(1600);
   await dock(page, 'services').tap();
   await settle(page);
+  const slid = await page.locator('.svc').evaluate((el) => {
+    el.scrollLeft = 60;
+    return el.scrollLeft;
+  });
+  check('phone: the services list cannot slide sideways', slid === 0);
   const tiles = page.locator('.tile');
   const seen = await Promise.all([0, 1, 2, 3, 4, 5].map((i) => inView(tiles.nth(i))));
   check('phone: all six services are on the screen at once', seen.every(Boolean));
@@ -276,10 +282,15 @@ async function sizes() {
           // on a phone: the words end above the creature, and the dock's labels do not run into each other
           clear: !phone || wide || (box('.home').bottom <= box('.mon').top + box('.mon').height * 0.06 && box('.mon').height > 90),
           labels: !phone || [...document.querySelectorAll('.lab')].every((l) => l.offsetWidth <= l.parentNode.offsetWidth),
+          // parts of the creature stick out past the edge: the screen must not slide over to show them
+          still: ((el) => {
+            el.scrollLeft = 60;
+            return el.scrollLeft === 0;
+          })(document.querySelector('.desk')),
         };
       });
       const name = `/${path} at ${width} by ${height}`;
-      check(`${name} fits, with the switch showing`, r.fits && r.both);
+      check(`${name} fits, stays put, and shows the switch`, r.fits && r.both && r.still);
       if (width < 900) check(`${name} keeps the words clear of the creature`, r.clear && r.labels);
       await page.context().close();
     }

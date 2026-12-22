@@ -220,6 +220,7 @@
 .ph .svc {
   display: block;
   overflow: hidden;
+  overflow: clip; /* the details wait off to the right */
 }
 .ph .tiles,
 .ph .svc-more {

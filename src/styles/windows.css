@@ -206,6 +206,7 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
+  overflow: clip;
   border-radius: 50%;
 }
 .ava .lean {

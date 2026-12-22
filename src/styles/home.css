@@ -102,7 +102,7 @@
 .home-go {
   position: absolute;
   z-index: 3;
-  left: max(22px, calc(50cqw - 278px));
+  left: var(--side);
   bottom: calc(var(--dock) + 18px);
   background: rgba(255, 255, 255, 0.12);
   -webkit-backdrop-filter: blur(20px);

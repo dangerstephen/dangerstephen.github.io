@@ -57,7 +57,7 @@ export const lines = {
     os: [
       'my stomach made a noise. it was a spreadsheet.',
       ({ feet, phone }) => (phone ? 'i felt that tap.' : 'your mouse has gone ' + feet + ' feet. where is it going?'),
-      'someone, somewhere, is copying and pasting. i can smell it.',
+      'someone is copying and pasting. i can smell it.',
       ({ task }) => (task ? 'still thinking about ' + task + '.' : 'tell me what you hate.'),
       ({ clock }) => clock + '. snack time.',
       ({ phone }) => (phone ? 'poke me. see what happens.' : 'try to cover me with a window. go on.'),
@@ -79,32 +79,31 @@ export const watching = {
   },
 };
 
-const count = (n, one, many) => n + ' ' + (n === 1 ? one : many);
+export const count = (n, one, many) => n + ' ' + (n === 1 ? one : many);
+export const times = (n) => (n === 1 ? 'once' : n + ' times');
 
 // The list in the "watching you" window. Every line must be true and must stay on the page.
 export function notices(who, { time, clock, name, task, feet, taps, windows, fed, pokes, phone, late, weekend }) {
   const me = who === 'me';
   const walked = count(feet, 'foot', 'feet');
-  const tapped = count(taps, 'time', 'times');
   const list = me
     ? [
         "you've been here " + time + '. thank you.',
         name ? "you're " + name + '. great name.' : 'i would love to know your name.',
-        phone ? "you've tapped " + tapped + '. nice thumbs.' : 'your mouse has walked ' + walked + '. good job, little guy.',
+        phone ? "you've tapped " + times(taps) + '. nice thumbs.' : 'your mouse has walked ' + walked + '. good job, little guy.',
         weekend ? "it's the weekend. you have good taste." : "it's " + clock + (late ? '. get some rest tonight.' : '. had any water?'),
       ]
     : [
         "you've been here " + time + '.',
         name ? "you're " + name + '.' : "you haven't told me your name. yet.",
-        phone ? "you've tapped " + tapped + '. i felt every one.' : 'your mouse has traveled ' + walked + '.',
+        phone
+          ? "you've tapped " + times(taps) + (taps === 1 ? '. i felt it.' : '. i felt every one.')
+          : 'your mouse has traveled ' + walked + '.',
         weekend ? "it's the weekend. go outside." : "it's " + clock + (late ? '. go home.' : ". shouldn't you be working?"),
       ];
   if (windows) list.push('you opened ' + count(windows, 'window', 'windows') + (me ? '. curious. i like it.' : '. nosy.'));
   if (!me && task) list.push('you hate this: ' + task + '.');
   if (!me && fed) list.push('you fed me ' + count(fed, 'thing', 'things') + '. thank you.');
-  if (pokes)
-    list.push(
-      me ? 'you booped me ' + count(pokes, 'time', 'times') + '.' : 'you poked my eye ' + count(pokes, 'time', 'times') + '. rude.',
-    );
+  if (pokes) list.push(me ? 'you booped me ' + times(pokes) + '.' : 'you poked my eye ' + times(pokes) + '. rude.');
   return list;
 }
