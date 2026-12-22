@@ -1,8 +1,9 @@
 import { h, Component } from 'preact';
 import { URLS, dress, slug, whoFromUrl } from './site.js';
 import { EMAIL, stephen } from './content/stephen.js';
-import { services, files, moreFiles, demos, anyDemo } from './content/dangeros.js';
-import { reply, hello, helloAgain, start } from './content/chat.js';
+import { services, files, moreFiles, stepsFor } from './content/dangeros.js';
+import { reply, hello, helloAgain, quiet, start, freshMind } from './content/chat.js';
+import { LOOKUP } from './content/context.js';
 import { lines } from './content/characters.js';
 import { WIDTHS, PLACES, OPEN_FIRST, ROOMY, ADDRESSES } from './windows/index.js';
 import { MenuBar } from './ui/MenuBar.jsx';
@@ -53,6 +54,11 @@ export class Desk extends Component {
     this.arrived = this.lastMove = Date.now();
     this.mousePixels = 0;
     this.taps = 0;
+    this.minds = { me: freshMind(), os: freshMind() }; // what the chat has already said
+    this.waiting = []; // messages sent while the other side is typing
+    this.spoken = {}; // how far along each list of lines is
+    this.saidAt = this.movedAt = Date.now();
+    this.heldOut = 0;
     const who = whoFromUrl();
     this.state = {
       who, // 'me' is Stephen, 'os' is dangerOS
@@ -78,6 +84,13 @@ export class Desk extends Component {
       began: '',
       service: 0,
       noCursor: false,
+      side: 'right', // where the creature stands
+      ducking: false,
+      asleep: false,
+      secrets: 0, // times the folder was opened
+      net: null, // the IP lookup: null, 'asking', 'failed' or the answer
+      battery: null,
+      real: false, // the photo on the About page: cartoon or real
       tick: 0,
     };
   }
@@ -88,10 +101,7 @@ export class Desk extends Component {
     this.setState({ began: this.clock() });
     this.second = setInterval(() => {
       this.setState((s) => ({ tick: s.tick + 1 }));
-      if (Date.now() - this.lastMove > 25000 && !this.idle) {
-        this.idle = true;
-        this.setState({ say: lines.idle[this.state.who] });
-      }
+      this.heartbeat();
     }, 1000);
     this.listeners = {
       resize: () => this.fit(),
@@ -102,6 +112,7 @@ export class Desk extends Component {
         this.awake();
       },
       keydown: (e) => {
+        this.awake();
         if (e.key === 'Escape') this.closeTop();
       },
       popstate: () => {
@@ -121,7 +132,8 @@ export class Desk extends Component {
   }
 
   // Keep the chat scrolled to the newest message.
-  componentDidUpdate() {
+  componentDidUpdate(_, before) {
+    if (before.say !== this.state.say) this.saidAt = Date.now();
     const box = this.scroll.current;
     const size = this.state.logs[this.state.who].length + (this.state.typing ? 0.5 : 0);
     if (box && size !== this.lastSize) {
@@ -139,6 +151,35 @@ export class Desk extends Component {
   awake() {
     this.lastMove = Date.now();
     this.idle = false;
+    if (this.state.asleep) this.setState({ asleep: false, mood: 'calm', say: lines.woke[this.state.who] });
+  }
+
+  // The next line from a list, in turn. Some lines are functions that use what we know.
+  nextLine(key, list) {
+    const n = this.spoken[key] || 0;
+    this.spoken[key] = n + 1;
+    const line = list[n % list.length];
+    return typeof line === 'function' ? line(this.stats()) : line;
+  }
+
+  // Runs every second. Small signs of life: remarks, a nudge in a quiet chat, and falling asleep.
+  heartbeat() {
+    const { who, asleep, mood, typing, windows, draft, logs } = this.state;
+    if (document.hidden || asleep || this.busy) return;
+    this.makeRoom();
+    const still = Date.now() - this.lastMove;
+    if (still > 75000 && mood === 'calm') return this.setState({ asleep: true, mood: 'shut', say: lines.asleep[who] });
+    if (still > 25000 && !this.idle) {
+      this.idle = true;
+      return this.setState({ say: lines.idle[who] });
+    }
+    const mind = this.minds[who];
+    if (still > 14000 && windows.msgs.open && !typing && !draft && !mind.nudged && logs[who].some((m) => m.me)) {
+      mind.nudged = true;
+      return this.send(who, quiet[who]);
+    }
+    if (!this.idle && mood === 'calm' && Date.now() - this.saidAt > 15000)
+      this.setState({ say: this.nextLine('ambient' + who, lines.ambient[who]) });
   }
 
   clock() {
@@ -171,6 +212,7 @@ export class Desk extends Component {
       phone,
       small,
       files: s.files.map((f) => ({ ...f, x: f.x + dx, y: f.y + dy })),
+      side: phone ? 'right' : s.side,
       windows: changed ? this.freshWindows(s.who) : mapValues(s.windows, (w, name) => ({ ...w, x: this.keepOn(name, w.x) })),
     }));
   }
@@ -204,11 +246,24 @@ export class Desk extends Component {
       const el = this.root.current && this.root.current.querySelector(`[data-w="${name}"]`);
       if (el && !el.contains(document.activeElement)) el.focus({ preventScroll: true });
     }, 30);
+    // Always react, even if it was open already, so a click never looks broken.
+    const { who, windows, secrets } = this.state;
+    const already = windows[name].open;
+    const intro = (lines.windows[who][name] || [])[already ? 1 : 0];
+    if (name === 'secret' && !already) {
+      if (!secrets) this.heldOut = Math.floor((Date.now() - this.arrived) / 1000);
+      this.setState({ secrets: secrets + 1 });
+      this.readBattery();
+    }
+    if (intro && this.state.mood === 'calm') this.setState({ say: intro });
+    if (name === 'msgs' && !this.phone)
+      this.later(() => this.root.current.querySelector('[data-w=msgs] form input').focus({ preventScroll: true }), 60);
+    this.later(() => this.makeRoom(), 500);
     this.setState((s) => ({
       opened: s.opened + (s.windows[name].open ? 0 : 1),
       windows: {
         ...(this.phone ? mapValues(s.windows, (w) => ({ ...w, open: false })) : s.windows),
-        [name]: { ...s.windows[name], open: true, z },
+        [name]: { ...s.windows[name], open: true, z, nudge: already ? (s.windows[name].nudge || 0) + 1 : 0 },
       },
     }));
   };
@@ -287,10 +342,23 @@ export class Desk extends Component {
     const who = this.state.who === 'me' ? 'os' : 'me';
     if (fromBackButton !== true) this.address(URLS[who]);
     this.timers.forEach(clearTimeout);
-    this.setState((s) => ({ typing: false, blink: s.blink === 'la' ? 'lb' : 'la' }));
+    this.waiting = [];
+    this.moving = false;
+    this.setState((s) => ({ typing: false, asleep: false, blink: s.blink === 'la' ? 'lb' : 'la' }));
     this.later(() => {
       this.lastSize = -1;
-      this.setState({ who, windows: this.freshWindows(who), mood: 'calm', pokes: 0, draft: '', ask: '', explain: false, noCursor: false });
+      this.setState({
+        who,
+        windows: this.freshWindows(who),
+        mood: 'calm',
+        pokes: 0,
+        draft: '',
+        ask: '',
+        explain: false,
+        noCursor: false,
+        side: 'right',
+        ducking: false,
+      });
       dress(who);
     }, 400);
     this.later(() => {
@@ -310,26 +378,31 @@ export class Desk extends Component {
   }
 
   // ---------------------------------------------------------------- chat
-  // Sends lines one by one, with typing dots in between.
+  // Sends lines one by one, with typing dots in between. Longer lines take longer to type.
   send(who, list, then) {
+    let at = 0;
+    this.setState({ typing: true });
     list.forEach((item, i) => {
       const last = i === list.length - 1;
-      this.later(() => this.setState({ typing: true }), i * 1000 + 150);
-      this.later(
-        () => {
-          const message = typeof item === 'string' ? { t: item } : item;
-          this.setState((s) => ({ typing: !last, logs: { ...s.logs, [who]: [...s.logs[who], message] } }));
-          if (last && then) then();
-        },
-        i * 1000 + 900,
-      );
+      at += typeof item === 'string' ? Math.min(1900, 520 + item.length * 13) : 550;
+      this.later(() => {
+        const message = typeof item === 'string' ? { t: item } : item;
+        this.setState((s) => ({ typing: !last, logs: { ...s.logs, [who]: [...s.logs[who], message] } }));
+        if (!last) return;
+        if (then) then();
+        if (this.waiting.length) this.respond(this.waiting.splice(0).join(' '));
+      }, at);
     });
   }
 
   fromVisitor(text, react) {
     const { who } = this.state;
     this.setState((s) => ({ draft: '', logs: { ...s.logs, [who]: [...s.logs[who], { me: true, t: text, at: this.clock() }] } }));
-    if (!react) return;
+    if (react) this.react(react);
+  }
+
+  react(react) {
+    const { who } = this.state;
     this.later(() => {
       this.setState((s) => {
         const log = s.logs[who].slice();
@@ -346,10 +419,16 @@ export class Desk extends Component {
 
   answer = (raw) => {
     const text = raw.trim();
-    if (!text || this.state.typing) return;
-    const { who, step, task } = this.state;
-    const r = reply(who, text, { step: step[who], task, asked: this.asked });
-    this.fromVisitor(text, r.react);
+    if (!text) return;
+    this.fromVisitor(text);
+    if (this.state.typing) this.waiting.push(text);
+    else this.respond(text);
+  };
+
+  respond(text) {
+    const { who, step, task, name } = this.state;
+    const r = reply(who, text, { step: step[who], task, name, asked: this.asked, mind: this.minds[who], stats: this.stats() });
+    if (r.react) this.react(r.react);
     if (r.name) this.setState({ name: r.name });
     if (r.task) this.setState({ task: r.task });
     if (r.step) this.setStep(r.step);
@@ -357,7 +436,7 @@ export class Desk extends Component {
       if (r.open && !this.phone) this.open(r.open);
       if (r.eat) this.bite(r.eat);
     });
-  };
+  }
 
   sayHi = () => {
     const step = this.state.step.me;
@@ -412,7 +491,7 @@ export class Desk extends Component {
 
   // Plays the pretend steps for a task. quiet: do not open the window.
   eatStep(task, quiet) {
-    const total = (demos[task] || anyDemo).length;
+    const total = stepsFor(task).length;
     clearInterval(this.running);
     this.setState({ run: { t: task, n: 0, ok: false } });
     if (!quiet) this.open('jobs');
@@ -469,6 +548,9 @@ export class Desk extends Component {
     const { who } = this.state;
     this.mousePixels = 0;
     this.taps = 0;
+    this.minds = { me: freshMind(), os: freshMind() };
+    this.waiting = [];
+    this.heldOut = 0;
     this.arrived = Date.now();
     this.asked = '';
     this.setState({
@@ -479,12 +561,69 @@ export class Desk extends Component {
       fed: 0,
       logs: { me: [], os: [] },
       step: { ...start },
+      secrets: 1,
+      net: null,
       mood: 'shut',
       say: lines.forgot,
     });
     this.later(() => this.setState({ mood: 'calm' }), 1600);
     this.later(() => !this.state.logs[who].length && this.send(who, helloAgain[who]), 1700);
   };
+
+  // The one outside request on the site. Only ever runs when a visitor presses the button that says so.
+  lookUp = () => {
+    this.setState({ net: 'asking' });
+    fetch(LOOKUP, { credentials: 'omit', referrerPolicy: 'no-referrer' })
+      .then((r) => r.json())
+      .then((net) => this.setState({ net: net.ip ? net : 'failed' }))
+      .catch(() => this.setState({ net: 'failed' }));
+  };
+
+  // Some browsers share this, some do not. No permission is asked and nothing is sent.
+  readBattery() {
+    if (!navigator.getBattery) return;
+    navigator
+      .getBattery()
+      .then((b) => this.setState({ battery: { level: Math.round(b.level * 100), charging: b.charging } }))
+      .catch(() => {});
+  }
+
+  // ---------------------------------------------------------------- getting out of the way
+  // How much of the creature would be hidden by windows on this side, from 0 to 1.
+  hidden(side) {
+    const boxes = [...this.root.current.querySelectorAll('[data-w]')].map((el) => [
+      el.offsetLeft,
+      el.offsetTop,
+      el.offsetWidth,
+      el.offsetHeight,
+    ]);
+    const left = side === 'right' ? this.width - 470 : 100;
+    const top = this.height - 440;
+    let covered = 0;
+    for (let i = 0; i < 100; i += 1) {
+      const x = left + ((i % 10) + 0.5) * 37;
+      const y = top + (Math.floor(i / 10) + 0.5) * 40;
+      if (boxes.some(([bx, by, bw, bh]) => x > bx && x < bx + bw && y > by && y < by + bh)) covered += 1;
+    }
+    return covered / 100;
+  }
+
+  // Covered by a window? Duck down, come up on the other side, if there is more room there.
+  makeRoom() {
+    const { side, mood, who } = this.state;
+    if (this.phone || this.moving || this.busy || mood !== 'calm' || Date.now() - this.movedAt < 2200) return;
+    const other = side === 'right' ? 'left' : 'right';
+    const now = this.hidden(side);
+    if (now < 0.35 || this.hidden(other) > now - 0.25) return;
+    this.moving = true;
+    this.setState({ ducking: true });
+    this.later(() => this.setState({ side: other }), 340);
+    this.later(() => {
+      this.moving = false;
+      this.movedAt = Date.now();
+      this.setState({ ducking: false, say: this.nextLine('moved' + who, lines.moved[who]) });
+    }, 400);
+  }
 
   // ---------------------------------------------------------------- dragging
   // Windows move by their title bar. Files can be dragged onto the monster, or just clicked.
@@ -506,7 +645,10 @@ export class Desk extends Component {
     const x = d.x + (e.clientX - d.startX) / scale;
     const y = d.y + (e.clientY - d.startY) / scale;
     if (Math.hypot(x - d.x, y - d.y) > 6) d.moved = true;
-    if (d.window) return this.changeWindow(d.window, () => ({ x, y: Math.max(50, y), max: false }));
+    if (d.window) {
+      this.changeWindow(d.window, () => ({ x, y: Math.max(50, y), max: false }));
+      return this.makeRoom();
+    }
     const over = this.overMonster(e);
     this.setState((s) => ({
       files: s.files.map((f, i) => (i === d.file ? { ...f, x, y } : f)),
@@ -533,10 +675,15 @@ export class Desk extends Component {
   }
 
   lookAt(e) {
+    const lean = `translate(${((e.clientX / window.innerWidth - 0.5) * 5).toFixed(1)}%, ${((e.clientY / window.innerHeight - 0.5) * 3).toFixed(1)}%)`;
+    this.root.current.querySelectorAll('.lean').forEach((el) => {
+      el.style.transform = lean;
+    });
     const eye = this.eye.current;
     if (!eye) return;
     const r = this.creature.current.getBoundingClientRect();
-    const dx = e.clientX - r.left - r.width * 0.46;
+    const mirrored = this.state.side === 'left';
+    const dx = (e.clientX - r.left - r.width * (mirrored ? 0.54 : 0.46)) * (mirrored ? -1 : 1);
     const dy = e.clientY - r.top - r.height * 0.55;
     const far = Math.hypot(dx, dy) || 1;
     const pull = Math.min(1, far / 180);
@@ -556,7 +703,7 @@ export class Desk extends Component {
     this.setState({ mood: 'hungry' });
     this.changeFile(i, {
       s: 'fly',
-      x: (r.left - desk.left + r.width * 0.46) / scale - 56,
+      x: (r.left - desk.left + r.width * (this.state.side === 'left' ? 0.54 : 0.46)) / scale - 56,
       y: (r.top - desk.top + r.height * 0.78) / scale - 50,
     });
     this.later(() => {
@@ -588,6 +735,9 @@ export class Desk extends Component {
       s.phone && 'ph',
       s.small && 'mid',
       s.noCursor && 'nocur',
+      s.side === 'left' && 'lf',
+      s.ducking && 'duck',
+      s.asleep && 'zzz',
       s.phone && empty && 'bare', // phone home screen
     ];
     return (
@@ -602,10 +752,10 @@ export class Desk extends Component {
         {me && (
           <button class="dico wide" onClick={() => this.open('secret')}>
             <FolderIcon />
-            Do not open
+            {s.secrets === 0 ? 'Do not open' : s.secrets === 1 ? 'You opened it' : 'Again? Really?'}
           </button>
         )}
-        <Dock who={s.who} desk={this} />
+        <Dock who={s.who} desk={this} state={s} />
         <div class={s.mood}>
           <button ref={this.creature} class="mon" aria-label={me ? 'Poke the robot' : 'Poke the monster'} onClick={this.poke}>
             <svg aria-hidden="true" width="100%" viewBox="0 0 300 380" style="display: block; overflow: visible">

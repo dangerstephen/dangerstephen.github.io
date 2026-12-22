@@ -17,12 +17,61 @@ export const lines = {
   moreWork: 'more work showed up. typical.',
   approved: 'good human.',
   forgot: 'who are you?',
+  // when a window lands on top of them and they move to the other side
+  moved: {
+    me: ['oh! sorry. scooting over.', 'i can stand here too.', 'this side is nice. better light.', 'are we playing a game?'],
+    os: ['excuse me. i was standing there.', 'you cannot cover me.', 'nice try.', 'i can see you from here too.'],
+  },
+  // what to expect, said when a window opens. The second line is for when it was already open.
+  windows: {
+    me: {
+      msgs: ['ask him something hard.', 'right here. type away.'],
+      about: ['this is the human part.', 'still him.'],
+      resume: ['he has been busy.', 'it is this one. the long one.'],
+      projects: ['i helped. a little.', 'over here!'],
+      secret: ['you had one job.', 'it is already open. that is the problem.'],
+      watch: ['i was only noticing.', 'already noticing.'],
+    },
+    os: {
+      msgs: ['ask me about AI. a real question.', 'i am right here.'],
+      jobs: ['pick a task. watch me eat it.', 'it is open. this one. pick a task.'],
+      watch: ['everything i know about you. live.', 'already watching. look here.'],
+      services: ['six ways to feed me.', 'still six.'],
+      start: ['back to the start.', 'you are here.'],
+    },
+  },
+  // said now and then when nothing else is happening
+  ambient: {
+    me: [
+      'just thinking about roadmaps.',
+      'beep. sorry. habit.',
+      ({ clock }) => 'it is ' + clock + '. i checked twice.',
+      'you can move the windows. i will get out of the way.',
+      'the folder says do not open. i am just reading it out loud.',
+      ({ name }) => (name ? name + ' is a good name.' : 'he would like to know your name.'),
+      'i do not sleep. okay, i do sleep.',
+      'my antenna is mostly for looks.',
+    ],
+    os: [
+      'my stomach made a noise. it was a spreadsheet.',
+      ({ feet, phone }) => (phone ? 'i felt that tap.' : 'your mouse has gone ' + feet + ' feet. where is it going?'),
+      'someone, somewhere, is copying and pasting. i can smell it.',
+      ({ task }) => (task ? 'still thinking about ' + task + '.' : 'tell me what you hate.'),
+      ({ clock }) => clock + '. snack time.',
+      'try to cover me with a window. go on.',
+      'i never blink first. okay, i blinked.',
+      'stephen says i have to be nice.',
+    ],
+  },
+  asleep: { me: 'zzz. beep. zzz.', os: 'zzz. reports. zzz.' },
+  woke: { me: 'i was awake!', os: 'i was not sleeping. i was digesting.' },
 };
 
 export const watching = {
-  me: { title: 'noticing you', bold: 'You found it.', text: 'This never leaves the page. I just like company.' },
+  me: { title: 'what i noticed', bold: 'You found it.', text: 'This never leaves the page. I just like company.' },
   os: {
-    title: 'watching you',
+    title: 'what it knows',
+    intro: 'i pay attention while you are here. this list is all of it, and it updates as you move.',
     bold: 'Creepy? A little.',
     text: 'Good help pays attention, so you only explain things once. You see everything it knows, and it forgets when you say so.',
   },

@@ -42,7 +42,8 @@ Plain Preact with JSX, `h` imported by hand, and no other runtime library. Keep 
 
 ## Rules that must hold
 
-- **No tracking, cookies, storage or outside requests.** One exception: the resume saves drafts in the browser, only in `#edit` mode, which visitors never open. The "watching you" window promises this. `npm test` fails on any outside request. If this ever has to change, change the promise first.
+- **No tracking, cookies, storage or outside requests.** Two exceptions. The "Do not open" folder looks up the visitor's IP and city at GeoJS, only after they press the button that says so. Never make it automatic. And the resume saves drafts in the browser, only in `#edit` mode, which visitors never open. The "what it knows" window promises this. `npm test` fails on any outside request. If this ever has to change, change the promise first.
+- **The chat never pretends to be AI.** It is written answers that rotate. Asked directly, it says so. Keep that, even as it gets smarter.
 - **Pretend work is labeled.** "Demo with sample data" stays until the demo is real.
 - **Nothing pretends to be sent.** Messages open the visitor's email app. If a real form is added, say what happens to the message.
 - **The switch is visible on every screen size**, including phones.
@@ -64,7 +65,9 @@ Plain Preact with JSX, `h` imported by hand, and no other runtime library. Keep 
 
 **Change the resume:** open `/resume/#edit`, click any words, then press Keep changes and put the downloaded file at `resume/index.html`. Or edit the text in `<main class="page">` by hand. Then run `npm run resume` and check that it is still one page. If the facts changed, update `src/content/stephen.js` too.
 
-**Teach the chat something:** add a rule in `src/content/chat.js`. The first match wins.
+**Teach the chat something:** add a topic in `src/content/chat.js`, with two or three answers so it does not repeat itself. The topic with the most matching words wins. For a new kind of boring task, add it to `src/content/tasks.js`: the chat and the live demo both use it.
+
+**Change the cartoon:** `assets/avatar.webp` (500 by 481, clear background) and `assets/avatar-blink.webp` (the same size, only the closed eyes).
 
 **Change the logo:** `src/characters/Marks.jsx`, then `assets/icon-*.svg`, `icon-*.png` and `share-*.png`.
 

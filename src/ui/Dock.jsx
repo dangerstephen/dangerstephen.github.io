@@ -7,6 +7,7 @@ const EYE = 'M7 31 Q31 6 55 31 Q31 56 7 31 Z';
 const INK = '#241447';
 
 // Each icon is drawn on a 62 by 62 square: fill shape, then line shape.
+// tip: a longer label for computers. The dot under an icon means its window is open.
 // go: a window name, or 'flip' to switch sites. phone: only in the phone dock.
 const ICONS = {
   me: [
@@ -31,7 +32,8 @@ const ICONS = {
     { name: 'services', go: 'services', bg: '#FFC83D', fill: INK, shape: 'M12 14 H29 L20 32 Z M33 14 H50 L42 32 Z M22 34 H40 L31 52 Z' },
     { name: 'messages', go: 'msgs', bg: '#FF4D6D', fill: '#fff', shape: CHAT, line: 'M20 31 H42', stroke: '#FF4D6D' },
     {
-      name: 'eating',
+      name: 'demo',
+      tip: 'live demo',
       go: 'jobs',
       bg: '#120A26',
       fill: '#FF4D6D',
@@ -39,7 +41,7 @@ const ICONS = {
       line: 'M19 22 L23 30 L27 22 M35 22 L39 30 L43 22',
       stroke: '#fff',
     },
-    { name: 'watching', go: 'watch', bg: '#EFECFF', fill: INK, shape: EYE, line: 'M31 24 V38', stroke: '#FF4D6D' },
+    { name: 'watching', tip: 'what it knows', go: 'watch', bg: '#EFECFF', fill: INK, shape: EYE, line: 'M31 24 V38', stroke: '#FF4D6D' },
     {
       name: 'stephen',
       go: 'flip',
@@ -52,13 +54,13 @@ const ICONS = {
   ],
 };
 
-export const Dock = ({ who, desk }) => (
+export const Dock = ({ who, desk, state }) => (
   <nav class="icons" aria-label="Dock">
     {ICONS[who].map((i) => (
       <button
         key={i.name}
-        class={i.phone ? 'ic pho' : 'ic'}
-        aria-label={i.name}
+        class={['ic', i.phone && 'pho', (state.windows[i.go] || {}).open && 'open'].filter(Boolean).join(' ')}
+        aria-label={i.tip || i.name}
         onClick={() => (i.go === 'flip' ? desk.flip() : desk.open(i.go))}
       >
         <b style={`background: ${i.bg}`}>
@@ -67,7 +69,7 @@ export const Dock = ({ who, desk }) => (
             {i.line && <path d={i.line} fill="none" stroke={i.stroke} stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />}
           </svg>
         </b>
-        <span class={i.name === 'dangerOS' ? 'lab raw' : 'lab'}>{i.name}</span>
+        <span class={i.name === 'dangerOS' ? 'lab raw' : 'lab'}>{(!state.phone && i.tip) || i.name}</span>
       </button>
     ))}
   </nav>

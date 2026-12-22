@@ -10,8 +10,9 @@ const MENUS = {
   ],
   os: [
     ['Services', 'services'],
-    ['Eating now', 'jobs'],
-    ['Ask it something', 'msgs'],
+    ['Live demo', 'jobs'],
+    ['Ask it', 'msgs'],
+    ['What it knows', 'watch'],
   ],
 };
 

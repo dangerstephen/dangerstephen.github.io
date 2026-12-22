@@ -1,23 +1,13 @@
 import { h } from 'preact';
 import { Lights } from './Window.jsx';
+import { Avatar } from '../characters/Avatar.jsx';
 import { MonsterMark } from '../characters/Marks.jsx';
 import { chips } from '../content/chat.js';
 import { stephen } from '../content/stephen.js';
-import { PHOTO } from '../site.js';
 
 const cut = 'white-space: nowrap; overflow: hidden; text-overflow: ellipsis';
 const round = (size) => `width: ${size}px; height: ${size}px; border-radius: 50%; flex: none; display: grid; place-items: center`;
 
-const Photo = ({ size, alt = '' }) => (
-  <img
-    src={PHOTO}
-    alt={alt}
-    width={size}
-    height={size}
-    draggable={false}
-    style="border-radius: 50%; object-fit: cover; flex: none; background: #D7E4FF"
-  />
-);
 const MonsterFace = ({ size }) => (
   <span style={round(size) + '; background: #1B1036'}>
     <MonsterMark size={size * 0.52} />
@@ -84,12 +74,12 @@ export const Messages = ({ w, desk, state }) => {
   const me = who === 'me';
   const log = logs[who];
   const lastMine = log.map((m) => !!m.me).lastIndexOf(true);
-  const suggestions = log.length && !typing ? chips[who][state.step[who]] || [] : [];
+  const suggestions = log.length && !typing ? chips(who, state.step[who], desk.minds[who]) : [];
   return (
     <section
       data-w="msgs"
       tabindex="-1"
-      class={'win full im' + (w.max ? ' max' : '')}
+      class={'win full im' + (w.max ? ' max' : '') + (w.nudge ? ' nud' + (w.nudge % 2) : '')}
       aria-label="Messages"
       onPointerDown={w.raise}
       style={`left: ${w.x}px; top: ${w.y}px; z-index: ${w.z}; width: ${w.width}px; height: ${me ? 700 : 650}px`}
@@ -106,7 +96,7 @@ export const Messages = ({ w, desk, state }) => {
           Messages
         </div>
         <button class={me ? 'row sel' : 'row'} onClick={() => desk.show('me')}>
-          <Row face={<Photo size={44} />} name="Stephen" last={lastText(logs.me, 'Oh, hi! 👋🏼')} />
+          <Row face={<Avatar size={44} />} name="Stephen" last={lastText(logs.me, 'Oh, hi! 👋🏼')} />
         </button>
         <button class={me ? 'row' : 'row sel'} onClick={() => desk.show('os')}>
           <Row face={<MonsterFace size={44} />} name="the monster" last={lastText(logs.os, 'i can see you.')} />
@@ -124,9 +114,11 @@ export const Messages = ({ w, desk, state }) => {
           onPointerDown={w.grab}
           style="position: relative; cursor: grab; touch-action: none; user-select: none; display: flex; flex-direction: column; align-items: center; padding: 11px 50px 9px; border-bottom: 1px solid var(--line); text-align: center"
         >
-          {me ? <Photo size={54} alt="Stephen" /> : <MonsterFace size={54} />}
+          {me ? <Avatar size={60} busy={typing} alt="Cartoon of Stephen" /> : <MonsterFace size={54} />}
           <h1 style="margin: 5px 0 0; font-size: 16px; line-height: 1.2; font-weight: 600">{me ? stephen.name : 'the monster'}</h1>
-          <p style="margin: 1px 0 0; font-size: 14px; color: var(--dim)">{me ? stephen.role : 'always watching. in a nice way.'}</p>
+          <p style="margin: 1px 0 0; font-size: 14px; color: var(--dim)">
+            {typing ? 'typing…' : me ? stephen.role : 'always watching. in a nice way.'}
+          </p>
           <button class="back phonly" aria-label="Back to home" onClick={w.close}>
             <svg aria-hidden="true" width="14" height="24" viewBox="0 0 14 24">
               <path

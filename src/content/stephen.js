@@ -69,5 +69,3 @@ export const projects = {
     { title: 'Recipe cards', text: 'Paste a link to a recipe and get a clean card back.' },
   ],
 };
-
-export const secret = { title: 'Of course you did.', text: 'People who open this one usually like my studio. It has fangs.' };

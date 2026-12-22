@@ -1447,3 +1447,212 @@ html.os body {
 a.pill {
   text-decoration: none;
 }
+
+/* cartoon Stephen */
+.ava {
+  position: relative;
+  display: block;
+  flex: none;
+}
+.ava .disc {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: linear-gradient(#bfe0ff, #5b95ff);
+}
+.ava .face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 50%;
+}
+.ava .lean {
+  position: absolute;
+  left: -4%;
+  bottom: -7%;
+  width: 108%;
+  transition: transform 0.25s ease-out;
+}
+.ava img {
+  display: block;
+  width: 100%;
+}
+.ava .wink {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  animation: wink 5.3s infinite;
+}
+@keyframes wink {
+  0%,
+  95.4%,
+  98.4%,
+  100% {
+    opacity: 0;
+  }
+  95.6%,
+  98.2% {
+    opacity: 1;
+  }
+}
+.ava.busy .face {
+  animation: nod 0.9s ease-in-out infinite;
+}
+@keyframes nod {
+  50% {
+    transform: translateY(3%) rotate(1.5deg);
+  }
+}
+/* hair above the circle, shoulders cut by it */
+.ava.pop .face {
+  inset: -22% 0 0;
+  border-radius: 0 0 50% 50% / 0 0 41% 41%;
+}
+.ava.pop .lean {
+  left: -15%;
+  bottom: -8%;
+  width: 130%;
+}
+.ava .pal {
+  position: absolute;
+  right: -7%;
+  bottom: -3%;
+  animation: breathe 3.4s ease-in-out infinite;
+}
+.faces {
+  flex: none;
+  border: 0;
+  background: none;
+  padding: 0;
+  text-align: center;
+}
+.faces > span:last-child {
+  display: block;
+  margin-top: 7px;
+  font-size: 14px;
+  color: var(--dim);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* the creature: breathing, sleeping, and moving out of the way of windows */
+.mon {
+  transition: transform 0.32s cubic-bezier(0.4, 0, 0.6, 1);
+}
+.mon svg {
+  animation: breathe 3.8s ease-in-out infinite;
+  transform-origin: 50% 100%;
+}
+@keyframes breathe {
+  50% {
+    transform: scale(1.012, 1.022);
+  }
+}
+.zzz .mon svg {
+  animation-duration: 6.5s;
+}
+.duck .mon {
+  transform: translateY(105%);
+}
+.desk:not(.duck) .mon {
+  transition: transform 0.55s cubic-bezier(0.25, 1.5, 0.45, 1);
+}
+.duck .say {
+  opacity: 0;
+}
+.lf .mon {
+  right: auto;
+  left: 70px;
+}
+.lf .mon .bod {
+  scale: -1 1;
+}
+.lf .say {
+  right: auto;
+  left: 216px;
+  border-radius: 20px 20px 20px 5px;
+}
+/* a window you asked for that was already open */
+.nud0,
+.nud1 {
+  animation: nud0 0.5s;
+}
+.nud1 {
+  animation-name: nud1;
+}
+@keyframes nud0 {
+  30% {
+    transform: scale(1.035);
+  }
+  60% {
+    transform: scale(0.99);
+  }
+}
+@keyframes nud1 {
+  30% {
+    transform: scale(1.035);
+  }
+  60% {
+    transform: scale(0.99);
+  }
+}
+.ic.open:before {
+  content: '';
+  position: absolute;
+  bottom: -8px;
+  left: calc(50% - 2px);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--on);
+}
+.ph .ic.open:before {
+  display: none;
+}
+.sug.on {
+  background: var(--fill);
+  border-color: var(--dim);
+}
+
+/* the "Do not open" folder */
+.dossier {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+.dossier div {
+  display: grid;
+  grid-template-columns: 128px 1fr;
+  gap: 12px;
+  padding: 6px 0;
+  border-top: 1px solid var(--line);
+  font-size: 15px;
+  line-height: 1.35;
+  animation: row 0.35s both;
+}
+@keyframes row {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.dossier dt {
+  color: var(--dim);
+}
+.dossier dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.dossier strong {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.dossier dd span {
+  color: var(--dim);
+}
+
+/* the chat box gets a softer ring, since it takes focus by itself */
+.im form input:focus-visible {
+  outline: 2px solid var(--acc) !important;
+  outline-offset: 0 !important;
+}
